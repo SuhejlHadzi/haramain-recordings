@@ -1,0 +1,49 @@
+import json, re, collections, sys
+sys.path.insert(0, '/home/claude/tools')
+from parse import find_imam
+from hijridate import Gregorian
+recs = json.load(open('recs_raw.json')); sizes = json.load(open('sizes.json'))
+FN = re.compile(r'/Sheikh([A-Za-z_]+?)_([A-Za-z0-9]+)-(\d{4}-\d{2}-\d{2})\.mp3$')
+def label_from(t, fallback):
+    if re.search(r'khatm', t, re.I): return 'Duʿa of khatm'
+    if re.search(r'witr', t, re.I): return 'Witr'
+    m = re.search(r'(First|Middle|Next|Last)(\d+)Raka', t, re.I)
+    if m: return '%s %s rakʿahs' % ({'first':'First','middle':'Middle','next':'Next','last':'Last'}[m.group(1).lower()], m.group(2))
+    if re.search(r'khutbah', t, re.I): return 'Khutbah'
+    if re.search(r'sala+h', t, re.I): return 'Prayer'
+    return fallback or ''
+out = []; ids = set(); mism = collections.Counter()
+for r in recs:
+    parts = []
+    for p in r['parts']:
+        m = FN.search(p['u'])
+        im = p['im']; lab = p['l']
+        if m:
+            fim = find_imam(m.group(1).replace('_', ' '))
+            if fim and fim != im: mism[(im, fim)] += 1
+            im = fim or im
+            lab = label_from(m.group(2), lab)
+        sz = sizes.get(p['u'], -1)
+        parts.append({'im': im, 'l': lab, 'u': p['u'], 't': round(sz / 16000) if sz and sz > 0 else None})
+    if r['p'] in ('fajr', 'maghrib', 'isha', 'istisqa') and len(parts) == 1: parts[0]['l'] = ''
+    ims = []
+    for p in parts:
+        if p['im'] and p['im'] not in ims: ims.append(p['im'])
+    rid = '%s-%s-%s' % (r['c'], r['d'], r['p']) + ('-n%d' % r['night'] if r['night'] else '')
+    k = rid; i = 2
+    while k in ids: k = '%s-%d' % (rid, i); i += 1
+    ids.add(k)
+    y, mo, d = map(int, r['d'].split('-'))
+    h = Gregorian(y, mo, d).to_hijri()
+    rec = {'id': k, 'c': r['c'], 'p': r['p'], 'd': r['d'], 'h': [h.day, h.month, h.year],
+           's': r['s'], 'st': r['st'], 'im': ims, 'parts': parts, 'yt': r['yt'], 'post': r['post']}
+    if r['night']: rec['n'] = r['night']
+    if r['rday']: rec['rd'] = r['rday']
+    out.append(rec)
+out.sort(key=lambda x: (x['d'], {'tahajjud':-1,'fajr':0,'jumuah':1,'eid':1,'istisqa':1,'maghrib':2,'isha':3,'taraweeh':4}[x['p']], x['c']), reverse=True)
+json.dump(out, open('recordings_full.json', 'w'), ensure_ascii=False)
+print('records', len(out), 'mismatches text vs filename:', mism.most_common(12))
+c = collections.Counter(i for r in out for i in r['im']); print(c.most_common())
+print('no dur parts', sum(1 for r in out for p in r['parts'] if not p['t']))
+print(collections.Counter(r['p'] for r in out))
+print('range', out[-1]['d'], out[0]['d'])

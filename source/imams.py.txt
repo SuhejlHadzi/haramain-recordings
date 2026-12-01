@@ -1,0 +1,46 @@
+import json
+cat = json.load(open('/home/claude/research/archive_catalog.json'))
+SH = {
+ 'binhumaid': ('Saleh Bin Humaid', 'Bin Humaid', 'صالح بن حميد', 'شيخ حميد - Sheikh Humaid'),
+ 'sudais': ('Abdul Rahman Sudais', 'Sudais', 'عبدالرحمن السديس', 'شيخ السديس - Sheikh Sudais'),
+ 'khayyat-usama': ('Usaamah Khayaat', 'Khayaat', 'أسامة خياط', 'شيخ خياط  - Sheikh Khayyat'),
+ 'muaiqly': ("Maher Al Mu'ayqali", "Al Mu'ayqali", 'ماهر المعيقلي', "ماهر المعيقلي - Mahir Al Mu'ayqali"),
+ 'juhany': ('Abdullah Juhany', 'Juhany', 'عبدالله الجهني', 'عبدالله الجهني - Sheikh Juhany'),
+ 'ghazzawi': ('Faysal Ghazzawi', 'Ghazzawi', 'فيصل غزاوي', 'فيصل غزاوي - Sheikh Ghazzawi'),
+ 'baleelah': ('Bander Baleelah', 'Baleelah', 'بندر بليلة', 'شيخ بليلة - Sheikh Baleela'),
+ 'dosari': ('Yasir Dossary', 'Dossary', 'ياسر الدوسري', 'شيخ  الدوسري - Sheikh Dosary'),
+ 'turki': ('Badr Al Turki', 'Al Turki', 'بدر التركي', 'Sheikh Badr الشيخ بدر التركي'),
+ 'shamsaan': ('Al Waleed Al Shamsaan', 'Al Shamsaan', 'الوليد الشمسان', 'Sheikh Shamsaan - للشيخ الشمسان'),
+ 'hudhaify': ('Ali Hudhaify', 'Ali Hudhaify', 'علي الحذيفي', 'شيخ الحذيفي  - Sheikh Hudaify'),
+ 'thubaity': ('Abdul Bari Ath Thubaity', 'Ath Thubaity', 'عبدالباري الثبيتي', 'شيخ الثبيتي - Sheikh Thubaity'),
+ 'alalsheikh': ('Hussain Aal Sheikh', 'Aal Sheikh', 'حسين آل الشيخ', 'شيخ آل الشيخ - Sheikh Ale Sheikh'),
+ 'qasim': ('Abdul Muhsin Al Qasim', 'Al Qasim', 'عبدالمحسن القاسم', 'شيخ القاسم  - Sheikh Qasim'),
+ 'budair': ('Salaah Al Budair', 'Al Budair', 'صلاح البدير', 'شيخ البدير - Sheikh Budair'),
+ 'buayjan': ('Abdullah Buayjaan', 'Buayjaan', 'عبدالله البعيجان', "الشيخ البعيجان - Sheikh Bu'ayjaan"),
+ 'muhanna': ('Khalid Al Muhanna', 'Al Muhanna', 'خالد المهنا', 'الشيخ المهنا - Sheikh Muhanna'),
+ 'hudhaify-ahmad': ('Ahmad Ali Hudhaify', 'Ahmad Hudhaify', 'أحمد الحذيفي', 'شيخ أحمد الحذيفي - Sheikh Ahmad al Hudhaify'),
+ 'barhaji': ('Muhammad Barhaji', 'Barhaji', 'محمد برهجي', 'شيخ برهجي - Sheikh Barhaji'),
+ 'quraafi': ('Abdullah Quraafy', 'Quraafy', 'عبدالله القرافي', 'الشيخ عبدالله القرافيSheikh Quraafi'),
+ 'maghamsi': ('Salah Al Maghamsi', 'Al Maghamsi', 'صالح المغامسي', 'الشيخ المغامسي - Sheikh Maghamsi'),
+ 'khulayfi': ('Abdullah Al Khulayfi', 'Al Khulayfi', 'عبدالله الخليفي', 'عبدالله الخليفي - Sheikh Khulaifi'),
+ 'khayyat-abdullah': ('Abdullah Khayyat', 'Abdullah Khayyat', 'عبدالله خياط', None),
+ 'subayyil-muhammad': ('Muhammad As Subayyil', 'As Subayyil', 'محمد السبيل', 'شيخ السبيل  - Sheikh Subbyyil'),
+ 'subayyil-umar': ('Umar As Subayyil', 'Umar As Subayyil', 'عمر السبيل', 'شيخ عمر السبيل - Sheikh Omer'),
+ 'jaber': ('Ali Jaber', 'Ali Jaber', 'علي جابر', 'شيخ علي جابر  - Sheikh Jaber'),
+ 'shuraim': ('Saud Ash Shuraim', 'Ash Shuraim', 'سعود الشريم', 'شيخ  الشريم - Sheikh Shuraim'),
+ 'ghamdi': ('Khalid Al Ghamdi', 'Al Ghamdi', 'خالد الغامدي', 'خالد الغامدي - Khalid Al Ghamdi'),
+ 'binsaleh': ('Abdul Aziz bin Saleh', 'Bin Saleh', 'عبدالعزيز بن صالح', None),
+ 'ayyub': ('Muhammad Ayyub', 'Ayyub', 'محمد أيوب', 'محمد أيوب - Sheikh Ayub'),
+ 'akhdar': ('Ibrahim Al Akhdar', 'Al Akhdar', 'إبراهيم الأخضر', 'الشيخ الأخضر - Sheikh Al Akhdar'),
+ 'hameed-ahmad': ('Ahmad Taleb Hameed', 'Ahmad Hameed', 'أحمد بن طالب بن حميد', 'الشيخ إبن حميد - Sheikh Hameed'),
+}
+out = []
+for im in cat['imams']:
+    en, sh, ars, lab = SH[im['id']]
+    src = im.get('src') or []
+    out.append({'id': im['id'], 'c': 'mk' if im['city'] == 'makkah' else 'md', 'now': bool(im['now']), 'en': en, 'sh': sh,
+                'ar': im['ar'], 'arS': ars, 'since': im.get('since'), 'line': im['line'],
+                'src': src[0] if src else None, 'lab': lab})
+assert len(out) == len(SH)
+json.dump(out, open('/home/claude/tools/imams_site.json', 'w'), ensure_ascii=False)
+print(len(out), sum(1 for o in out if o['now'] and o['c'] == 'mk'), sum(1 for o in out if o['now'] and o['c'] == 'md'))

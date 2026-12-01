@@ -1,0 +1,24 @@
+import json, urllib.request, concurrent.futures, os, time
+recs = json.load(open('recs_raw.json'))
+urls = sorted({p['u'] for r in recs for p in r['parts']})
+out = {}
+if os.path.exists('sizes.json'): out = json.load(open('sizes.json'))
+todo = [u for u in urls if u not in out]
+print('urls', len(urls), 'todo', len(todo), flush=True)
+def head(u):
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(u, method='HEAD', headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return u, int(r.headers.get('Content-Length') or 0)
+        except Exception as e:
+            err = str(e); time.sleep(1.5)
+    return u, -1
+t0 = time.time()
+with concurrent.futures.ThreadPoolExecutor(8) as ex:
+    for i, (u, n) in enumerate(ex.map(head, todo)):
+        out[u] = n
+        if i % 250 == 0:
+            print(i, round(time.time()-t0,1), flush=True); json.dump(out, open('sizes.json','w'))
+json.dump(out, open('sizes.json','w'))
+print('done', len(out), 'failed', sum(1 for v in out.values() if v <= 0), round(time.time()-t0,1))

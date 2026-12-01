@@ -1,0 +1,180 @@
+"""Video assets for the prototype, all from the Haramain Recordings YouTube channel's own videos.
+- every recording: a 128x72 thumbnail packed into 10x10 atlases (site/vid/a<k>.jpg)
+- featured (this week + a few occasions): a 640x360 poster, a 1280x720 poster for the two newest,
+  and a 30-frame storyboard sprite (6x5 of 160x90) for hover-scrubbing.
+Writes tools/videos.json: {"tb": {id: atlasIndex*100+cell}, "feat": {id: {"vd": seconds, "hd": 0/1, "sb": 0/1}}}
+"""
+import json, os, subprocess, sys, io, math
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+import numpy as np
+
+
+def skin(path):
+    # share of skin-tone pixels: close-ups of faces score high, the mataf and the rows score low
+    try:
+        a = np.asarray(Image.open(path).convert('YCbCr').resize((96, 54))).astype(int)
+    except Exception:
+        return 1.0
+    Y, Cb, Cr = a[..., 0], a[..., 1], a[..., 2]
+    return float(((Cb >= 77) & (Cb <= 127) & (Cr >= 133) & (Cr <= 173) & (Y > 40)).mean())
+
+SITE = '/home/claude/site'
+OUT = SITE + '/vid'
+CACHE = '/home/claude/vid/cache'
+os.makedirs(OUT, exist_ok=True); os.makedirs(CACHE, exist_ok=True)
+recs = json.load(open(SITE + '/data/recordings.json'))
+
+
+def curl(url, path):
+    if os.path.exists(path) and os.path.getsize(path) > 1500:
+        return True
+    r = subprocess.run(['curl', '-s', '-f', '-m', '30', '-o', path, url])
+    return r.returncode == 0 and os.path.exists(path) and os.path.getsize(path) > 1500
+
+
+# ---------- 1. atlas of small thumbs for every recording ----------
+def get_mq(r):
+    # YouTube keeps stills from the middle (mqdefault) and three quarters in (mq3); keep the wider shot
+    best = None
+    for name in ('mq3', 'mqdefault'):
+        p = CACHE + '/%s_%s.jpg' % (name, r['yt'])
+        if curl('https://i.ytimg.com/vi/%s/%s.jpg' % (r['yt'], name), p):
+            sc = skin(p)
+            if best is None or sc < best[0] - .03:
+                best = (sc, p)
+    return r['id'], (best[1] if best else None)
+
+withyt = [r for r in recs if r.get('yt')]
+with ThreadPoolExecutor(24) as ex:
+    got = dict(ex.map(get_mq, withyt))
+print('thumbs', sum(1 for v in got.values() if v), 'of', len(withyt), flush=True)
+tb = {}
+TW, TH, COLS = 128, 72, 10
+order = [r for r in withyt if got.get(r['id'])]
+for k in range(math.ceil(len(order) / 100)):
+    chunk = order[k * 100:(k + 1) * 100]
+    rows = math.ceil(len(chunk) / COLS)
+    atlas = Image.new('RGB', (TW * COLS, TH * rows), (12, 16, 28))
+    for j, r in enumerate(chunk):
+        try:
+            im = Image.open(got[r['id']]).convert('RGB').resize((TW, TH), Image.LANCZOS)
+        except Exception:
+            continue
+        atlas.paste(im, ((j % COLS) * TW, (j // COLS) * TH))
+        tb[r['id']] = k * 100 + j
+    atlas.save(OUT + '/at%d.jpg' % k, quality=72, optimize=True, progressive=True)
+print('atlases', math.ceil(len(order) / 100), flush=True)
+
+# ---------- 2. featured videos ----------
+feat_ids = [r['id'] for r in recs if r['d'] >= '2026-11-24']
+def pick(fn, n):
+    out = [r['id'] for r in recs if fn(r)][:n]
+    return out
+extra = []
+extra += pick(lambda r: r['p'] == 'taraweeh' and r.get('n') in (27, 29) and r['h'][2] == 1447, 4)
+extra += pick(lambda r: r['p'] == 'eid', 4)
+extra += pick(lambda r: r['p'] == 'istisqa', 2)
+extra += pick(lambda r: r['p'] == 'jumuah' and r['d'] < '2026-11-24', 2)
+for x in extra:
+    if x not in feat_ids:
+        feat_ids.append(x)
+byid = {r['id']: r for r in recs}
+print('featured', len(feat_ids), flush=True)
+
+
+def poster(r, hd):
+    yt = r['yt']
+    src = None
+    best = None
+    for name in ('maxres3', 'maxresdefault'):  # maxres1 is usually the channel's intro card
+        p = CACHE + '/%s_%s.jpg' % (name, yt)
+        if curl('https://i.ytimg.com/vi/%s/%s.jpg' % (yt, name), p):
+            sc = skin(p)
+            if best is None or sc < best[0] - .03:
+                best = (sc, p)
+    if best:
+        src = best[1]
+    for name in ('hq720', 'sddefault', 'hqdefault'):
+        if src: break
+        p = CACHE + '/%s_%s.jpg' % (name, yt)
+        if curl('https://i.ytimg.com/vi/%s/%s.jpg' % (yt, name), p):
+            src = p
+    if not src:
+        return False
+    im = Image.open(src).convert('RGB')
+    w, h = im.size
+    if abs(w / h - 16 / 9) > .02:  # letterboxed 4:3 thumbs -> centre crop to 16:9
+        nh = int(w * 9 / 16); top = (h - nh) // 2; im = im.crop((0, top, w, top + nh))
+    im.resize((640, 360), Image.LANCZOS).save(OUT + '/%s.jpg' % yt, quality=80, optimize=True, progressive=True)
+    if hd and im.size[0] >= 1200:
+        im.resize((1280, 720), Image.LANCZOS).save(OUT + '/%s-hd.jpg' % yt, quality=76, optimize=True, progressive=True)
+        return 2
+    return 1
+
+
+def storyboard(r):
+    yt = r['yt']
+    info_p = CACHE + '/info_%s.json' % yt
+    if not os.path.exists(info_p):
+        res = subprocess.run(['yt-dlp', '--no-warnings', '-j', '--', 'https://www.youtube.com/watch?v=' + yt], capture_output=True, text=True, timeout=180)
+        if res.returncode != 0 or not res.stdout.strip():
+            return None
+        open(info_p, 'w').write(res.stdout)
+    info = json.load(open(info_p))
+    dur = info.get('duration') or 0
+    sb = [f for f in info.get('formats', []) if f.get('format_id') == 'sb0']
+    if not sb or not dur:
+        return {'vd': dur, 'sb': 0}
+    f = sb[0]; cols, rows, fw, fh = f['columns'], f['rows'], f['width'], f['height']
+    frames = []
+    for i, fr in enumerate(f.get('fragments') or []):
+        p = CACHE + '/sb_%s_%d.jpg' % (yt, i)
+        if not curl(fr['url'], p):
+            continue
+        sheet = Image.open(p).convert('RGB')
+        sw, sh = sheet.size
+        cw, ch = fw, fh
+        for k in range(cols * rows):
+            x, y = (k % cols) * cw, (k // cols) * ch
+            if y + ch > sh or x + cw > sw:
+                continue
+            fr_im = sheet.crop((x, y, x + cw, y + ch))
+            # skip trailing empty (black) cells of the last sheet
+            if fr_im.convert('L').resize((8, 8)).getextrema()[1] < 12:
+                continue
+            frames.append(fr_im)
+    if len(frames) < 6:
+        return {'vd': dur, 'sb': 0}
+    N, C = 30, 6
+    sprite = Image.new('RGB', (160 * C, 90 * (N // C)))
+    for k in range(N):
+        idx = min(len(frames) - 1, int((k + .5) / N * len(frames)))
+        sprite.paste(frames[idx].resize((160, 90), Image.LANCZOS), ((k % C) * 160, (k // C) * 90))
+    sprite.save(OUT + '/%s-sb.jpg' % yt, quality=68, optimize=True, progressive=True)
+    return {'vd': dur, 'sb': 1}
+
+
+newest = {}
+for rid in feat_ids:
+    r = byid[rid]
+    if r['c'] not in newest:
+        newest[r['c']] = rid
+
+
+def do_feat(rid):
+    r = byid[rid]
+    hd = rid in newest.values() or rid == feat_ids[0]
+    ps = poster(r, True)
+    try:
+        sb = storyboard(r) or {'vd': 0, 'sb': 0}
+    except Exception as e:
+        print('sb fail', rid, e, flush=True); sb = {'vd': 0, 'sb': 0}
+    return rid, {'vd': int(sb.get('vd') or 0), 'sb': sb.get('sb', 0), 'hd': 1 if ps == 2 else 0, 'ps': 1 if ps else 0}
+
+with ThreadPoolExecutor(5) as ex:
+    feat = dict(ex.map(do_feat, feat_ids))
+print('featured done', sum(v['sb'] for v in feat.values()), 'storyboards', sum(v['hd'] for v in feat.values()), 'hd', flush=True)
+json.dump({'tb': tb, 'feat': feat, 'order': feat_ids}, open('/home/claude/tools/videos.json', 'w'))
+tot = sum(os.path.getsize(OUT + '/' + f) for f in os.listdir(OUT))
+print('vid dir', len(os.listdir(OUT)), 'files', round(tot / 1e6, 1), 'MB')

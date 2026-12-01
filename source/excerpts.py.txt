@@ -1,0 +1,62 @@
+import json, subprocess, os, concurrent.futures, struct, math, time
+recs = json.load(open('recordings_full.json'))
+byid = {r['id']: r for r in recs}
+sel = []  # (rec_id, part_index)
+for r in recs:
+    if '2026-11-24' <= r['d'] <= '2026-11-30':
+        if r['p'] == 'jumuah':
+            i = next((k for k, p in enumerate(r['parts']) if p['l'] == 'Prayer'), 0)
+        else: i = 0
+        sel.append((r['id'], i))
+def add(rid, pred=lambda p: True):
+    r = byid.get(rid)
+    if not r: print('missing', rid); return
+    i = next((k for k, p in enumerate(r['parts']) if pred(p)), 0)
+    if (rid, i) not in sel: sel.append((rid, i))
+add('mk-2026-02-17-taraweeh-n1'); add('md-2026-02-17-taraweeh-n1')
+add('mk-2026-03-15-taraweeh-n27'); add('md-2026-03-15-taraweeh-n27')
+add('mk-2026-03-17-taraweeh-n29', lambda p: 'khatm' in p['l']); add('md-2026-03-17-taraweeh-n29', lambda p: 'khatm' in p['l'])
+for d in ('2026-03-20', '2026-05-27'):
+    add('mk-%s-eid' % d, lambda p: p['l'] == 'Prayer'); add('md-%s-eid' % d, lambda p: p['l'] == 'Prayer')
+add('mk-2026-02-12-istisqa'); add('md-2026-02-12-istisqa')
+have = {byid[rid]['parts'][i]['im'] for rid, i in sel}
+for im in sorted({i for r in recs for i in r['im']}):
+    if im in have: continue
+    for r in recs:  # newest first
+        if len(r['parts']) == 1 and r['parts'][0]['im'] == im and r['p'] in ('fajr','maghrib','isha') and r['parts'][0]['t']:
+            sel.append((r['id'], 0)); have.add(im); print('extra for', im, r['id']); break
+print('selected', len(sel))
+def job(item):
+    rid, i = item
+    p = byid[rid]['parts'][i]
+    name = rid + ('' if i == 0 else '-p%d' % (i + 1))
+    out = '/home/claude/site/audio/%s.mp3' % name
+    raw = '/home/claude/tools/tmp/%s.raw.mp3' % name
+    if not os.path.exists(out):
+        for a in range(3):
+            r = subprocess.run(['curl', '-sS', '-m', '120', '-r', '0-2499999', '-o', raw, p['u']], capture_output=True)
+            if r.returncode == 0 and os.path.getsize(raw) > 200000: break
+            time.sleep(2)
+        af = 'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.25,loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:120,afade=t=in:d=0.06,afade=t=out:st=116.5:d=3.5'
+        r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', raw, '-af', af, '-ac', '1', '-ar', '44100', '-b:a', '64k', out], capture_output=True, text=True)
+        if r.returncode != 0: return (rid, i, None, r.stderr[-300:])
+    # peaks from the excerpt
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', out, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], capture_output=True).stdout
+    n = len(pcm) // 2
+    vals = struct.unpack('<%dh' % n, pcm[:n*2])
+    B = 180; per = max(1, n // B); pk = []
+    for b in range(B):
+        seg = vals[b*per:(b+1)*per]
+        pk.append(math.sqrt(sum(v*v for v in seg) / max(1, len(seg))) if seg else 0)
+    mx = max(pk) or 1
+    q = ''.join('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-'[min(63, int(63 * (v / mx) ** 0.8))] for v in pk)
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout.strip() or 0)
+    return (rid, i, {'pv': 'audio/%s.mp3' % name, 'pk': q, 'pt': round(dur, 2)}, None)
+res = {}
+t0 = time.time()
+with concurrent.futures.ThreadPoolExecutor(4) as ex:
+    for rid, i, info, err in ex.map(job, sel):
+        if err: print('ERR', rid, i, err)
+        else: res['%s#%d' % (rid, i)] = info
+print('done', len(res), round(time.time() - t0, 1), 's')
+json.dump(res, open('previews.json', 'w'))

@@ -1,0 +1,20 @@
+import json, re
+src = open('/home/claude/tools/app.src.js').read()
+sur = json.load(open('/home/claude/tools/surahs_site.json'))
+ims = json.load(open('/home/claude/tools/imams_site.json'))
+import os
+for i in ims:
+    if os.path.exists('/home/claude/site/img/imams/%s.jpg' % i['id']): i['photo'] = 'img/imams/%s.jpg' % i['id']
+print('photos', sum(1 for i in ims if i.get('photo')))
+src = src.replace('/*SURAHS*/[]', json.dumps(sur, ensure_ascii=False, separators=(',', ':')))
+src = src.replace('/*IMAMS*/[]', json.dumps(ims, ensure_ascii=False, separators=(',', ':')))
+assert '/*SURAHS*/' not in src and '/*IMAMS*/' not in src
+open('/home/claude/site/js/app.js', 'w').write(src)
+boot = open('/home/claude/tools/boot_full.json').read().replace('</', '<\\/')
+st = json.loads(open('/home/claude/tools/boot_full.json').read())['stats']
+import datetime
+def f(iso):
+    d = datetime.date.fromisoformat(iso); return '%d %s %d' % (d.day, d.strftime('%b'), d.year)
+html = open('/home/claude/tools/index.src.html').read().replace('/*BOOT*/', boot).replace('/*RANGE*/', f(st['from']) + ' – ' + f(st['to']))
+open('/home/claude/site/index.html', 'w').write(html)
+print('app.js', len(src), 'index.html', len(html))

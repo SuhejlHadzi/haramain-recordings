@@ -1,0 +1,49 @@
+import json, re, collections
+recs = json.load(open('recordings_full.json'))
+pv = json.load(open('previews.json'))
+A = 'https://mirrors.quranicaudio.com/haramain/'
+P = 'https://www.haramain.info/'
+V = json.load(open('videos.json'))
+out = []
+for r in recs:
+    parts = []
+    for i, p in enumerate(r['parts']):
+        q = {'im': p['im'], 'u': p['u'].replace(A, '') if p['u'].startswith(A) else p['u']}
+        if p['l']: q['l'] = p['l']
+        if p['t']: q['t'] = p['t']
+        k = '%s#%d' % (r['id'], i)
+        if k in pv:
+            q['pv'] = pv[k]['pv']; q['pk'] = pv[k]['pk']; q['pt'] = pv[k]['pt']
+        parts.append(q)
+    o = {'id': r['id'], 'c': r['c'], 'p': r['p'], 'd': r['d'], 'h': r['h'], 'im': r['im'], 's': r['s'], 'parts': parts}
+    if not r['s'] and r['st'] and not re.search('download', r['st'], re.I): o['st'] = r['st']
+    if r.get('n'): o['n'] = r['n']
+    if r.get('rd'): o['rd'] = r['rd']
+    if r.get('yt'): o['yt'] = r['yt']
+    o['post'] = r['post'].replace(P, '').replace('.html', '')
+    if r['id'] in V['tb']: o['tb'] = V['tb'][r['id']]
+    fv = V['feat'].get(r['id'])
+    if fv and fv['ps']: o['v'] = [fv['vd'], fv['sb'], fv['hd']]
+    out.append(o)
+lines = ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in out)
+open('/home/claude/site/data/recordings.json', 'w').write('[\n' + lines + '\n]\n')
+boot = [o for o in out if o['d'] >= '2026-11-24']
+open('/home/claude/tools/boot.json', 'w').write(json.dumps(boot, ensure_ascii=False, separators=(',', ':')))
+bf = json.load(open('/home/claude/tools/boot_full.json'))
+bf['recent'] = boot
+bf['week'] = ['2026-11-24', '2026-11-30']
+ids = set(o['id'] for o in boot)
+bf['extra'] = [o for o in out if o['id'] in V['order'] and o['id'] not in ids]
+bf['vids'] = [i for i in V['order'] if V['feat'][i]['ps']]
+json.dump(bf, open('/home/claude/tools/boot_full.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('boot', len(boot), 'extra', len(bf['extra']), 'vids', len(bf['vids']))
+import os
+print('records', len(out), 'size', os.path.getsize('/home/claude/site/data/recordings.json'), 'boot', len(boot), os.path.getsize('/home/claude/tools/boot.json'))
+# facts for copy
+fri = [o for o in out if o['p'] == 'fajr' and __import__('datetime').date.fromisoformat(o['d']).weekday() == 4]
+fs = sum(1 for o in fri if any(s[0] in (32, 76) for s in o['s']))
+print('friday fajr', len(fri), 'with sajdah/insan', fs)
+hours = sum(p.get('t') or 0 for o in out for p in o['parts']) / 3600
+print('hours', round(hours))
+sc = collections.Counter(s[0] for o in out for s in {(x[0],) for x in o['s']})
+print('top surahs', sc.most_common(12), 'distinct', len(sc))

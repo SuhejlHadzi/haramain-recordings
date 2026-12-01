@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-city="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haramain Recordings</title>
+<meta name="description" content="Listen to the prayers of Masjid al-Haram and the Prophet’s Mosque: Fajr, Maghrib, Isha, Jumuʿah, Taraweeh and more, recorded daily by Haramain Info.">
+<meta name="theme-color" content="#050914">
+<link rel="icon" type="image/png" href="brand/favicon.png">
+<link rel="preload" href="fonts/hg-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hg-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alexandria-ar-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>(function(){var d=document.documentElement,m=null;try{m=localStorage.getItem('hr:mode')}catch(e){}if(m!=='light'&&m!=='dark'){var t=d.getAttribute('data-theme');m=t==='light'||t==='dark'?t:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}d.setAttribute('data-mode',m);try{var c=localStorage.getItem('hr:city');if(c==='md')d.setAttribute('data-city','md')}catch(e){}})();</script>
+</head>
+<body class="paused">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4a1 1 0 0 0 0-1.8L9.6 4.7C8.9 4.3 8 4.8 8 5.6z"/></symbol>
+  <symbol id="i-play-o" viewBox="0 0 24 24"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4a1 1 0 0 0 0-1.8L9.6 4.7C8.9 4.3 8 4.8 8 5.6z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6.5v11l8.5-5.5z"/><path d="M18 6v12"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6.5v11L9.5 12z"/><path d="M6 6v12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M9 6h9v9M18 6L7 17"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7M16 14v6l5-3z"/></symbol>
+  <symbol id="i-yt" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-eqi" viewBox="0 0 24 24"><path d="M6 15v-3M10 17V8M14 16v-6M18 14v-2"/></symbol>
+  <symbol id="i-r15" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M7 3.5v3.6h3.6"/><text x="12" y="15.3" font-size="7.2" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="Host Grotesk,system-ui">15</text></symbol>
+  <symbol id="i-f15" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M17 3.5v3.6h-3.6"/><text x="12" y="15.3" font-size="7.2" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="Host Grotesk,system-ui">15</text></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10.2 9.4v5.2l4.4-2.6z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4L7 7M17 17l1.6 1.6M5.4 18.6L7 17M17 7l1.6-1.6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.6A8.2 8.2 0 1 1 9.4 4.4a6.6 6.6 0 0 0 10.2 10.2z"/></symbol>
+  <symbol id="i-ears" viewBox="0 0 24 24"><path d="M4.5 15.5V12a7.5 7.5 0 0 1 15 0v3.5"/><rect x="3.6" y="13.6" width="4.6" height="7" rx="1.8"/><rect x="15.8" y="13.6" width="4.6" height="7" rx="1.8"/></symbol>
+  <symbol id="i-arch" viewBox="0 0 24 24"><path d="M5 21V11.2C5 7.4 7.9 4.6 12 3c4.1 1.6 7 4.4 7 8.2V21"/><path d="M9.2 21v-5.4a2.8 2.8 0 0 1 5.6 0V21"/><path d="M3.5 21h17"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><path d="M5 4.5v15M9.5 4.5v15M13.6 5.2l4.6 14.2"/><path d="M3.5 20.5h17"/></symbol>
+</svg>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<a class="sr" href="#week">Skip to this week’s recordings</a>
+
+<header class="top" id="top">
+  <a class="brand" href="#listen" aria-label="Haramain Info recordings, top of the page">
+    <img src="brand/mark.png" alt="" width="34" height="35">
+    <span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#watch">Watch</a><a href="#week">This week</a><a href="#imams">Imams</a><a href="#surahs">Surahs</a><a href="#collections">Occasions</a><a href="#library">Library</a>
+  </nav>
+  <button class="search-btn" data-act="search" aria-label="Search recordings"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Search</span><span class="kbd">/</span></button>
+  <button class="icon-btn mode-btn" data-act="mode" aria-label="Switch to light mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  <button class="icon-btn menu-btn" data-act="menu" aria-label="Open the menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+</header>
+
+<main>
+  <section class="hero" id="listen" aria-label="Listen to the Haramain">
+    <div class="hero-copy">
+      <a class="eyebrow" id="liveLink" href="https://www.aloula.sa/live/qurantvsa" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span id="liveTxt">Watch live from Masjid al-Haram</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+      <h1 style="margin:0"><span class="sr">Haramain Info recordings: the prayers of </span><span class="city-word" id="cityWord"></span></h1>
+      <div class="mosque"><span class="ar" id="mosqueAr" lang="ar"></span><span class="en" id="mosqueEn"></span></div>
+      <p class="lead">Fajr, Maghrib and Isha every day, Jumuʿah every Friday, and Taraweeh, Tahajjud and Eid in their season, free to listen.</p>
+      <div class="hero-actions">
+        <div class="seg" role="group" aria-label="Choose the mosque"><i aria-hidden="true"></i><button data-city-btn="mk" aria-pressed="true">Makkah<small lang="ar">مكة</small></button><button data-city-btn="md" aria-pressed="false">Madinah<small lang="ar">المدينة</small></button></div>
+        <a class="btn ghost hero-lib" href="#library"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Open the library</a>
+      </div>
+    </div>
+    <div class="hero-side">
+      <article class="latest" id="latest" aria-label="Latest recording"></article>
+    </div>
+    <div class="hero-foot">
+      <div class="clock"><span>Makkah &amp; Madinah <b class="num" id="clk">--:--</b></span><span id="hij"></span></div>
+      <a class="scroll-cue" href="#week"><i aria-hidden="true"></i>This week</a>
+    </div>
+  </section>
+
+  <section class="band watch tone-night" id="watch" aria-labelledby="wa-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">Watch <span class="ar" lang="ar">شاهد الصلاة</span></p>
+          <h2 class="h split" id="wa-h">See the prayer, not only hear it</h2>
+          <p class="lede rv">Every recording here has its full video on the <a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">Haramain Recordings</a> channel. Move across a video to look through it, then open it to watch.</p>
+        </div>
+        <div class="week-tabs rv" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div>
+      </div>
+      <div class="cinema rv">
+        <div class="screen" id="screen" aria-live="polite"></div>
+        <div class="reel"><div class="reel-in" id="reel" role="list" aria-label="More videos"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band week tone-paper" id="week" aria-labelledby="week-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">This week <span class="ar" lang="ar">هذا الأسبوع</span></p>
+          <h2 class="h split" id="week-h">Who led each prayer</h2>
+          <p class="lede rv" id="weekSub"></p>
+        </div>
+        <div class="week-tabs rv" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div>
+      </div>
+      <div class="days rv" id="days"></div>
+    </div>
+  </section>
+
+  <section class="band imams" id="imams" aria-labelledby="im-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">The imams <span class="ar" lang="ar">أئمة الحرمين</span></p>
+          <h2 class="h split" id="im-h">The imams of the Haramain</h2>
+          <p class="lede rv">Ten imams lead the prayers at Masjid al-Haram and eleven at the Prophet’s Mosque, as listed by the Presidency of Religious Affairs. Open one for his recordings this year.</p>
+        </div>
+        <div class="im-tabs rv" role="group" aria-label="Show imams of"><button class="chip" data-im-tab="mk" aria-pressed="true">Makkah <span class="n">10</span></button><button class="chip" data-im-tab="md" aria-pressed="false">Madinah <span class="n">11</span></button><button class="chip" data-im-tab="former" aria-pressed="false">Earlier imams <span class="n">11</span></button></div>
+      </div>
+    </div>
+    <div class="arcade rv"><div class="track" id="track" tabindex="0" aria-label="Imams, scroll sideways"></div></div>
+    <div class="wrap"><div class="im-foot"><span id="imNote"></span><div class="arc-nav"><button id="arcPrev" aria-label="Previous imam"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="arcNext" aria-label="Next imam"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div></div>
+  </section>
+
+  <section class="band wheel tone-paper" id="surahs" aria-labelledby="wh-h">
+    <div class="wrap wheel-grid">
+      <div class="wheel-fig" id="wheel"><div id="wheelSvg"></div><div class="wheel-center" id="wc" aria-live="polite"><div class="big"><span class="skel" style="width:2.2ch"></span></div></div></div>
+      <div>
+        <p class="kicker rv">The year in recitation <span class="ar" lang="ar">سور القرآن</span></p>
+        <h2 class="h split" id="wh-h">All 114 surahs, heard this year</h2>
+        <p class="lede rv">Each bar is a surah, in the order of the mushaf. Its length counts the prayers that included it this year: Makkah in gold, Madinah in green. Tap one to see it, then listen.</p>
+        <div class="legend rv"><span><i style="background:var(--gold)"></i>Masjid al-Haram</span><span><i style="background:var(--md)"></i>The Prophet’s Mosque</span></div>
+        <div class="wsel rv" id="wsel"></div>
+        <ol class="toplist rv" id="toplist" aria-label="Most recited surahs"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band coll tone-night" id="collections" aria-labelledby="co-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">Occasions <span class="ar" lang="ar">المناسبات</span></p>
+          <h2 class="h split" id="co-h">Nights and days to return to</h2>
+          <p class="lede rv">Ramadan in both mosques, the night of the khatm, every Jumuʿah, both Eids and the prayer for rain.</p>
+        </div>
+      </div>
+      <div class="coll-grid" id="coll"></div>
+    </div>
+  </section>
+
+  <section class="band teaser tone-paper" id="find" aria-labelledby="fi-h">
+    <div class="wrap">
+      <p class="kicker rv" style="justify-content:center">The library <span class="ar" lang="ar">المكتبة</span></p>
+      <h2 class="h split" id="fi-h">Find any prayer by imam, surah or date</h2>
+      <button class="bigsearch rv" data-act="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Try “Al-Kahf”, “Sudais” or “night 27”</span><span class="kbd">/</span></button>
+      <div class="quick rv" id="quick"></div>
+      <div class="stats rv" id="stats"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="tone-night">
+  <p class="foot-ar" lang="ar" aria-hidden="true">تسجيلات الحرمين</p>
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="#listen"><img src="brand/mark.png" alt="" width="34" height="35"><span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span></a>
+      <p>Recordings of the prayers at Masjid al-Haram and the Prophet’s Mosque, posted after every recited prayer.</p>
+    </div>
+    <div><h4>Live</h4><a href="https://www.aloula.sa/live/qurantvsa" target="_blank" rel="noopener">Makkah live <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://www.aloula.sa/live/sunnatvsa" target="_blank" rel="noopener">Madinah live <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
+    <div><h4>Follow</h4><a href="https://instagram.com/haramain_info/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">YouTube · Recordings</a><a href="https://www.youtube.com/user/haramaininfo" target="_blank" rel="noopener">YouTube · Haramain Info</a><a href="https://twitter.com/HaramainInfo" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/Haramain.Info" target="_blank" rel="noopener">Facebook</a></div>
+    <div><h4>Haramain</h4><a href="https://www.haramain.com" target="_blank" rel="noopener">haramain.com</a><a href="https://guide.haramain.com/" target="_blank" rel="noopener">3D Umrah Guide</a><a href="https://www.haramain.com/app" target="_blank" rel="noopener">The app</a></div>
+  </div>
+  <div class="fine"><span>© 2026 Haramain Info</span><span>Redesign prototype · recordings and dates from the haramain.info feed, /*RANGE*/ · previews are two-minute excerpts · imam photos from Haramain Info’s weekly schedules · videos from the Haramain Recordings YouTube channel</span></div>
+</footer>
+
+<section class="view" id="lib" aria-label="Library" hidden>
+  <div class="view-in">
+    <div class="lib-top" id="libTop">
+      <div class="lib-row1"><button class="icon-btn" data-act="close-lib" aria-label="Close the library"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><h2>Library</h2><span class="count num" id="libCount"></span></div>
+      <label class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search the library</span><input id="libQ" type="search" placeholder="Imam, surah, date or night…" autocomplete="off" enterkeyhint="search"></label>
+      <div class="filters" id="libF" role="toolbar" aria-label="Filters"></div>
+      <div class="active-f" id="libActive"></div>
+    </div>
+    <div id="libList" aria-live="polite"></div>
+    <div class="loadmore" id="libMore"></div>
+  </div>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetH" hidden><div class="sheet-in" id="sheetIn"></div></aside>
+
+<section class="np" id="np" role="dialog" aria-modal="true" aria-label="Now playing" hidden>
+  <div class="np-top"><button class="icon-btn" data-act="np-close" aria-label="Close the player"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="lbl">Now playing</span><button class="icon-btn" data-act="np-more" aria-label="More for this recording"><svg class="i f" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+  <div class="np-body">
+    <div class="np-main"><div class="np-art" id="npArt"></div></div>
+    <div class="np-side">
+      <div class="np-info"><h3 id="npT"></h3><div class="who" id="npWho"></div><div class="when" id="npWhen"></div><div class="np-sur" id="npSur"></div></div>
+      <div class="wave" id="npWave"><canvas></canvas></div>
+      <div class="times"><span id="npCur">0:00</span><span id="npDur">0:00</span></div>
+      <div class="ctrls">
+        <button class="txt" data-act="speed" id="npSpeed" aria-label="Playback speed">1×</button>
+        <button class="icon-btn" data-act="back15" aria-label="Back 15 seconds"><svg class="i" aria-hidden="true"><use href="#i-r15"/></svg></button>
+        <button class="main" data-act="toggle" aria-label="Play"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="icon-btn" data-act="fwd15" aria-label="Forward 15 seconds"><svg class="i" aria-hidden="true"><use href="#i-f15"/></svg></button>
+        <button class="icon-btn" data-act="next" aria-label="Next"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="np-extra"><button class="chip" data-act="queue" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg>Up next</button><button class="chip" data-act="sleep">Sleep timer</button><span id="npLinks" style="display:contents"></span></div>
+      <p class="np-note" id="npNote"></p>
+      <div class="queue" id="npQueue" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="tv tone-night" id="tv" role="dialog" aria-modal="true" aria-label="Watch" hidden>
+  <div class="tv-top"><button class="icon-btn" data-act="tv-close" aria-label="Close the video"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></button><span class="lbl">Watch</span><span id="tvTopR" class="tv-top-r"></span></div>
+  <div class="tv-body">
+    <div class="tv-main">
+      <div class="tv-screen" id="tvScreen"></div>
+      <div class="tv-mom" id="tvMom"></div>
+    </div>
+    <div class="tv-side">
+      <div class="tv-info" id="tvInfo"></div>
+      <div class="tv-acts" id="tvActs"></div>
+      <p class="np-note" id="tvNote"></p>
+      <div class="sh">More videos</div>
+      <div class="tv-more" id="tvMore"></div>
+    </div>
+  </div>
+</section>
+
+<nav class="tabbar" id="tabbar" aria-label="Quick">
+  <a href="#listen" data-tab="listen"><svg class="i" aria-hidden="true"><use href="#i-ears"/></svg><span>Listen</span></a>
+  <a href="#watch" data-tab="watch"><svg class="i" aria-hidden="true"><use href="#i-film"/></svg><span>Watch</span></a>
+  <a href="#imams" data-tab="imams"><svg class="i" aria-hidden="true"><use href="#i-arch"/></svg><span>Imams</span></a>
+  <a href="#library" data-tab="library"><svg class="i" aria-hidden="true"><use href="#i-lib"/></svg><span>Library</span></a>
+  <button data-act="search" data-tab="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span></button>
+</nav>
+
+<div class="mini" id="mini" role="region" aria-label="Player" hidden>
+  <div class="thumb" id="miniArt"></div>
+  <div class="tx"><b id="miniT"></b><span id="miniS"></span></div>
+  <div class="bt"><button class="icon-btn hide-s" data-act="prev" aria-label="Previous"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button class="pp" data-act="toggle" aria-label="Play"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button><button class="icon-btn" data-act="next" aria-label="Next"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button class="icon-btn hide-s" data-act="expand" aria-label="Open the player"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button></div>
+  <div class="prog"><i id="miniP"></i></div>
+</div>
+
+<div class="palette" id="pal" hidden><div class="pal" role="dialog" aria-modal="true" aria-label="Search">
+  <label class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="sr">Search</span><input id="palQ" type="search" placeholder="Search imams, surahs, dates…" autocomplete="off" enterkeyhint="search"><button class="kbd" data-act="pal-close">Esc</button></label>
+  <div class="pal-res" id="palR"></div>
+  <div class="pal-foot"><span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span></div>
+</div></div>
+
+<div class="menu" id="menu" hidden>
+  <div class="menu-head"><a class="brand" href="#listen"><img src="brand/mark.png" alt="" width="34" height="35"><span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span></a><button class="icon-btn" data-act="menu-close" aria-label="Close the menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <nav aria-label="Menu"><a href="#watch">Watch<span lang="ar">شاهد</span></a><a href="#week">This week<span lang="ar">هذا الأسبوع</span></a><a href="#imams">Imams<span lang="ar">الأئمة</span></a><a href="#surahs">Surahs<span lang="ar">السور</span></a><a href="#collections">Occasions<span lang="ar">المناسبات</span></a><a href="#library">Library<span lang="ar">المكتبة</span></a></nav>
+  <div class="menu-foot"><button class="btn ghost sm" data-act="mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="mode-lbl">Light mode</span></button><a class="btn ghost sm" href="https://www.aloula.sa/live/qurantvsa" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Makkah live</a><a class="btn ghost sm" href="https://www.aloula.sa/live/sunnatvsa" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Madinah live</a><div class="seg" role="group" aria-label="Choose the mosque"><i aria-hidden="true"></i><button data-city-btn="mk" aria-pressed="true">Makkah<small lang="ar">مكة</small></button><button data-city-btn="md" aria-pressed="false">Madinah<small lang="ar">المدينة</small></button></div></div>
+</div>
+
+<div class="dlg" id="dlg" role="alertdialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="phFile" accept="image/*" hidden>
+
+<script type="application/json" id="boot">/*BOOT*/</script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
