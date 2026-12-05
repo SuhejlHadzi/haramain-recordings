@@ -1,0 +1,36 @@
+from PIL import Image, ImageFilter, ImageDraw, ImageEnhance
+import glob, os
+W, H = 480, 624
+def grad_mask(w, h, top, bottom):
+    m = Image.new('L', (w, h), 255); d = ImageDraw.Draw(m)
+    for y in range(h):
+        f = 0 if y < top else min(1, (y - top) / (bottom - top))
+        d.line([(0, y), (w, y)], fill=int(255 * (1 - f)))
+    return m
+def compose(src, out):
+    im = Image.open(src).convert('RGB'); s = im.size[0]
+    # backdrop: cover, blurred, darkened
+    bg = im.crop((int(s*.2), int(s*.2), int(s*.8), int(s*.8))).resize((H, H), Image.BICUBIC).crop(((H - W) // 2, 0, (H - W) // 2 + W, H))
+    bg = bg.filter(ImageFilter.GaussianBlur(26)); bg = ImageEnhance.Brightness(bg).enhance(.55); bg = ImageEnhance.Color(bg).enhance(.7)
+    # sharp portrait: circle content upscaled
+    D = int(W * 1.08)
+    fg = im.resize((D, D), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+    m = Image.new('L', (D * 4, D * 4), 0); ImageDraw.Draw(m).ellipse([D * 4 * .055, D * 4 * .055, D * 4 * .945, D * 4 * .945], fill=255)
+    m = m.resize((D, D), Image.LANCZOS).filter(ImageFilter.GaussianBlur(D * .035))
+    canvas = bg.copy(); ox = (W - D) // 2; oy = int(H * .02)
+    canvas.paste(fg, (ox, oy), m)
+    # bottom fade to deep ink
+    ink = Image.new('RGB', (W, H), (8, 12, 18))
+    canvas = Image.composite(canvas, ink, grad_mask(W, H, int(H * .62), H))
+    canvas.save(out, quality=84, optimize=True, progressive=True)
+for f in sorted(glob.glob('raw/*.png')):
+    i = os.path.basename(f)[:-4]
+    if i == 'turki': continue
+    compose(f, '/home/claude/site/img/imams/full/%s.jpg' % i)
+# Turki: the real photo
+im = Image.open('/mnt/user-data/uploads/Downloads/Sheikh-Badr-Al-Turki.webp').convert('RGB')
+cx, top = 620, 0  # face is right of centre
+h = 675; w = int(h * W / H); x0 = max(0, min(im.size[0] - w, cx - w // 2))
+c = im.crop((x0, 0, x0 + w, h)).resize((W, H), Image.LANCZOS)
+ink = Image.new('RGB', (W, H), (8, 12, 18))
+Image.composite(c, ink, grad_mask(W, H, int(H * .7), H)).save('/home/claude/site/img/imams/full/turki.jpg', quality=84, optimize=True, progressive=True)

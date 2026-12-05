@@ -54,7 +54,7 @@
     <span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span>
   </a>
   <nav class="nav" aria-label="Sections">
-    <a href="#watch">Watch</a><a href="#week">This week</a><a href="#imams">Imams</a><a href="#surahs">Surahs</a><a href="#collections">Occasions</a><a href="#library">Library</a>
+    <a href="#watch">Watch</a><a href="#week">This week</a><a href="#archive">Archive</a><a href="#imams">Imams</a><a href="#services">Services</a><a href="#library">Library</a>
   </nav>
   <button class="search-btn" data-act="search" aria-label="Search recordings"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Search</span><span class="kbd">/</span></button>
   <button class="icon-btn mode-btn" data-act="mode" aria-label="Switch to light mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
@@ -86,9 +86,9 @@
     <div class="wrap">
       <div class="head-row">
         <div>
-          <p class="kicker rv">Watch <span class="ar" lang="ar">شاهد الصلاة</span></p>
-          <h2 class="h split" id="wa-h">See the prayer, not only hear it</h2>
-          <p class="lede rv">Every recording here has its full video on the <a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">Haramain Recordings</a> channel. Move across a video to look through it, then open it to watch.</p>
+          <p class="kicker rv">Prayer videos <span class="ar" lang="ar">مرئيات الصلوات</span></p>
+          <h2 class="h split" id="wa-h">Watch the prayers</h2>
+          <p class="lede rv">Every prayer posted to the <a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">Haramain Recordings</a> channel, newest first.</p>
         </div>
         <div class="week-tabs rv" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div>
       </div>
@@ -96,6 +96,7 @@
         <div class="screen" id="screen" aria-live="polite"></div>
         <div class="reel"><div class="reel-in" id="reel" role="list" aria-label="More videos"></div></div>
       </div>
+      <p class="live-at rv" id="liveAt"></p>
     </div>
   </section>
 
@@ -113,6 +114,20 @@
     </div>
   </section>
 
+  <section class="band archive tone-night" id="archive" aria-labelledby="ar-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">The archive <span class="ar" lang="ar">الأرشيف</span></p>
+          <h2 class="h split" id="ar-h">Forty years of Taraweeh, and the whole Quran</h2>
+          <p class="lede rv">Taraweeh from both mosques for every Ramadan since 1407, complete recitations by the imams of the Haramain, and the adhan. Over 12,000 recordings, 2,250 hours. Choose one and it plays here.</p>
+        </div>
+        <div class="ax-tabs rv" role="group" aria-label="Archive"><button class="chip" data-ax-tab="taraweeh" aria-pressed="true">Taraweeh by year</button><button class="chip" data-ax-tab="imam" aria-pressed="false">Complete Quran</button><button class="chip" data-ax-tab="adhan" aria-pressed="false">Adhan</button></div>
+      </div>
+      <div class="ax-body rv" id="arBody"></div>
+    </div>
+  </section>
+
   <section class="band imams" id="imams" aria-labelledby="im-h">
     <div class="wrap">
       <div class="head-row">
@@ -124,8 +139,8 @@
         <div class="im-tabs rv" role="group" aria-label="Show imams of"><button class="chip" data-im-tab="mk" aria-pressed="true">Makkah <span class="n">10</span></button><button class="chip" data-im-tab="md" aria-pressed="false">Madinah <span class="n">11</span></button><button class="chip" data-im-tab="former" aria-pressed="false">Earlier imams <span class="n">11</span></button></div>
       </div>
     </div>
-    <div class="arcade rv"><div class="track" id="track" tabindex="0" aria-label="Imams, scroll sideways"></div></div>
-    <div class="wrap"><div class="im-foot"><span id="imNote"></span><div class="arc-nav"><button id="arcPrev" aria-label="Previous imam"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="arcNext" aria-label="Next imam"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div></div>
+    <div class="arcade rv"><div class="track" id="track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Imams. Use the arrow keys to move."></div></div>
+    <div class="wrap"><div class="im-foot"><span id="imNote"></span><div class="arc-nav"><span class="arc-count num" id="arcCount" aria-live="polite"></span><button id="arcPrev" aria-label="Previous imam"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="arcNext" aria-label="Next imam"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div></div>
   </section>
 
   <section class="band wheel tone-paper" id="surahs" aria-labelledby="wh-h">
@@ -146,12 +161,33 @@
     <div class="wrap">
       <div class="head-row">
         <div>
-          <p class="kicker rv">Occasions <span class="ar" lang="ar">المناسبات</span></p>
-          <h2 class="h split" id="co-h">Nights and days to return to</h2>
+          <p class="kicker rv">This year <span class="ar" lang="ar">المناسبات</span></p>
+          <h2 class="h split" id="co-h">Ramadan, Eid and every Jumuʿah</h2>
           <p class="lede rv">Ramadan in both mosques, the night of the khatm, every Jumuʿah, both Eids and the prayer for rain.</p>
         </div>
       </div>
       <div class="coll-grid" id="coll"></div>
+    </div>
+  </section>
+
+  <section class="band services tone-brand" id="services" aria-labelledby="sv-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">Haramain services <span class="ar" lang="ar">خدمات الحرمين</span></p>
+          <h2 class="h split" id="sv-h">For your Umrah and Hajj</h2>
+          <p class="lede rv">From the team behind Haramain Info: help for pilgrims in Makkah and Madinah, and ways to give from wherever you are.</p>
+        </div>
+        <a class="btn ghost rv" href="https://www.haramain.com/services" target="_blank" rel="noopener">All services <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="sv-grid rv">
+        <a class="sv big" href="https://move.haramain.com" target="_blank" rel="noopener"><span class="sv-k">Haramain Move</span><b>Private transport</b><span>Airport pickups, trips between Makkah, Madinah and Jeddah, and group travel.</span><span class="sv-go">move.haramain.com <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span></a>
+        <a class="sv" href="https://assist.haramain.com" target="_blank" rel="noopener"><span class="sv-k">Haramain Assist</span><b>Electric wheelchairs</b><span>Delivered to your hotel in Makkah or Madinah.</span><span class="sv-go">assist.haramain.com <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span></a>
+        <a class="sv" href="https://umrah.haramain.com" target="_blank" rel="noopener"><span class="sv-k">Umrah Badal</span><b>Umrah on someone’s behalf</b><span>For those who cannot travel to perform it themselves.</span><span class="sv-go">umrah.haramain.com <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span></a>
+        <a class="sv" href="https://haramain.gifts" target="_blank" rel="noopener"><span class="sv-k">Haramain Gifts</span><b>Give to pilgrims</b><span>Chairs, umbrellas, prayer mats and Qurans, handed out in the Haramain.</span><span class="sv-go">haramain.gifts <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span></a>
+        <a class="sv" href="https://qurbani.haramain.com/products/goat-sheep-and-camel-qurbani-sadaqah-jariyah" target="_blank" rel="noopener"><span class="sv-k">Qurbani</span><b>Zabiha in Makkah</b><span>Hajj, Eid al-Adha, Dum and Sadaqah, with photos when it is done.</span><span class="sv-go">qurbani.haramain.com <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span></a>
+        <a class="sv app" href="https://www.haramain.com/app" target="_blank" rel="noopener"><span class="sv-k">Also</span><b>The Haramain app</b><span>And the <span class="u">3D Umrah guide</span> at guide.haramain.com.</span><span class="sv-go">haramain.com/app <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></span></a>
+      </div>
     </div>
   </section>
 
@@ -162,6 +198,17 @@
       <button class="bigsearch rv" data-act="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="ph">Try “Al-Kahf”, “Sudais” or “night 27”</span><span class="kbd">/</span></button>
       <div class="quick rv" id="quick"></div>
       <div class="stats rv" id="stats"></div>
+    </div>
+  </section>
+  <section class="band sponsors tone-paper" id="sponsors" aria-labelledby="sp-h">
+    <div class="wrap">
+      <div class="sp-body">
+        <div class="sp-text"><p class="kicker">Supported by <span class="ar" lang="ar">الرعاة</span></p><h2 id="sp-h">Thank you to our sponsors</h2><p>Every recording here is free to listen to. If your organisation would like to support Haramain Info, write to us.</p><a class="btn ghost sm" href="mailto:support@haramain.com?subject=Sponsoring%20Haramain%20Info">Sponsor Haramain Info</a></div>
+        <div class="sp-grid">
+          <a class="sp" href="https://haramain.gifts" target="_blank" rel="noopener sponsored"><img src="img/sponsors/perfumes.jpg" alt="Haramain Gifts perfumes" loading="lazy" decoding="async"></a>
+          <a class="sp" href="https://qurbani.haramain.com" target="_blank" rel="noopener sponsored"><img src="img/sponsors/qurbani.jpg" alt="Qurbani in Makkah with Haramain" loading="lazy" decoding="async"></a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -175,9 +222,10 @@
     </div>
     <div><h4>Live</h4><a href="https://www.aloula.sa/live/qurantvsa" target="_blank" rel="noopener">Makkah live <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://www.aloula.sa/live/sunnatvsa" target="_blank" rel="noopener">Madinah live <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
     <div><h4>Follow</h4><a href="https://instagram.com/haramain_info/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">YouTube · Recordings</a><a href="https://www.youtube.com/user/haramaininfo" target="_blank" rel="noopener">YouTube · Haramain Info</a><a href="https://twitter.com/HaramainInfo" target="_blank" rel="noopener">X</a><a href="https://www.facebook.com/Haramain.Info" target="_blank" rel="noopener">Facebook</a></div>
-    <div><h4>Haramain</h4><a href="https://www.haramain.com" target="_blank" rel="noopener">haramain.com</a><a href="https://guide.haramain.com/" target="_blank" rel="noopener">3D Umrah Guide</a><a href="https://www.haramain.com/app" target="_blank" rel="noopener">The app</a></div>
+    <div><h4>Haramain</h4><a href="https://www.haramain.com" target="_blank" rel="noopener">haramain.com</a><a href="#services">Services</a><a href="https://guide.haramain.com/" target="_blank" rel="noopener">3D Umrah guide</a><a href="https://www.haramain.com/app" target="_blank" rel="noopener">The app</a></div>
+    <div><h4>Listen</h4><a href="#archive">The archive</a><a href="#library" data-act="search">Search every prayer</a><a href="https://www.snapchat.com/add/haramaininfo" target="_blank" rel="noopener">Snapchat</a><a href="mailto:support@haramain.com">support@haramain.com</a></div>
   </div>
-  <div class="fine"><span>© 2026 Haramain Info</span><span>Redesign prototype · recordings and dates from the haramain.info feed, /*RANGE*/ · previews are two-minute excerpts · imam photos from Haramain Info’s weekly schedules · videos from the Haramain Recordings YouTube channel</span></div>
+  <div class="fine"><span>© 2026 Haramain Info</span><span class="fine-l"><a href="https://www.haramain.info/p/privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a><a href="https://www.haramain.info" target="_blank" rel="noopener">haramain.info</a></span></div>
 </footer>
 
 <section class="view" id="lib" aria-label="Library" hidden>
@@ -258,7 +306,7 @@
 
 <div class="menu" id="menu" hidden>
   <div class="menu-head"><a class="brand" href="#listen"><img src="brand/mark.png" alt="" width="34" height="35"><span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span></a><button class="icon-btn" data-act="menu-close" aria-label="Close the menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <nav aria-label="Menu"><a href="#watch">Watch<span lang="ar">شاهد</span></a><a href="#week">This week<span lang="ar">هذا الأسبوع</span></a><a href="#imams">Imams<span lang="ar">الأئمة</span></a><a href="#surahs">Surahs<span lang="ar">السور</span></a><a href="#collections">Occasions<span lang="ar">المناسبات</span></a><a href="#library">Library<span lang="ar">المكتبة</span></a></nav>
+  <nav aria-label="Menu"><a href="#watch">Watch<span lang="ar">شاهد</span></a><a href="#week">This week<span lang="ar">هذا الأسبوع</span></a><a href="#archive">Archive<span lang="ar">الأرشيف</span></a><a href="#imams">Imams<span lang="ar">الأئمة</span></a><a href="#surahs">Surahs<span lang="ar">السور</span></a><a href="#collections">Occasions<span lang="ar">المناسبات</span></a><a href="#services">Services<span lang="ar">الخدمات</span></a><a href="#library">Library<span lang="ar">المكتبة</span></a></nav>
   <div class="menu-foot"><button class="btn ghost sm" data-act="mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="mode-lbl">Light mode</span></button><a class="btn ghost sm" href="https://www.aloula.sa/live/qurantvsa" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Makkah live</a><a class="btn ghost sm" href="https://www.aloula.sa/live/sunnatvsa" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Madinah live</a><div class="seg" role="group" aria-label="Choose the mosque"><i aria-hidden="true"></i><button data-city-btn="mk" aria-pressed="true">Makkah<small lang="ar">مكة</small></button><button data-city-btn="md" aria-pressed="false">Madinah<small lang="ar">المدينة</small></button></div></div>
 </div>
 

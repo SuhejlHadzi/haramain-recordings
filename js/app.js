@@ -4,17 +4,18 @@
 
   /* ================= constants & data ================= */
   var SURAHS = [["الفاتحة","Al-Fatihah","The Opening",7],["البقرة","Al-Baqarah","The Cow",286],["آل عمران","Aal-Imran","The Family of Imran",200],["النساء","An-Nisa","The Women",176],["المائدة","Al-Ma’idah","The Table Spread",120],["الأنعام","Al-An’am","The Cattle",165],["الأعراف","Al-A’raf","The Heights",206],["الأنفال","Al-Anfal","The Spoils of War",75],["التوبة","At-Tawbah","The Repentance",129],["يونس","Yunus","Jonah",109],["هود","Hud","Hud",123],["يوسف","Yusuf","Joseph",111],["الرعد","Ar-Ra’d","The Thunder",43],["إبراهيم","Ibrahim","Abraham",52],["الحجر","Al-Hijr","The Rocky Tract",99],["النحل","An-Nahl","The Bee",128],["الإسراء","Al-Isra","The Night Journey",111],["الكهف","Al-Kahf","The Cave",110],["مريم","Maryam","Mary",98],["طه","Ta-Ha","Ta-Ha",135],["الأنبياء","Al-Anbiya","The Prophets",112],["الحج","Al-Hajj","The Pilgrimage",78],["المؤمنون","Al-Mu’minun","The Believers",118],["النور","An-Nur","The Light",64],["الفرقان","Al-Furqan","The Criterion",77],["الشعراء","Ash-Shu’ara","The Poets",227],["النمل","An-Naml","The Ant",93],["القصص","Al-Qasas","The Stories",88],["العنكبوت","Al-’Ankabut","The Spider",69],["الروم","Ar-Rum","The Romans",60],["لقمان","Luqman","Luqman",34],["السجدة","As-Sajdah","The Prostration",30],["الأحزاب","Al-Ahzab","The Combined Forces",73],["سبأ","Saba","Sheba",54],["فاطر","Fatir","Originator",45],["يس","Ya-Sin","Ya Sin",83],["الصافات","As-Saffat","Those Who Set the Ranks",182],["ص","Sad","The Letter Sad",88],["الزمر","Az-Zumar","The Troops",75],["غافر","Ghafir","The Forgiver",85],["فصلت","Fussilat","Explained in Detail",54],["الشورى","Ash-Shura","The Consultation",53],["الزخرف","Az-Zukhruf","The Ornaments of Gold",89],["الدخان","Ad-Dukhan","The Smoke",59],["الجاثية","Al-Jathiyah","The Crouching",37],["الأحقاف","Al-Ahqaf","The Wind-Curved Sandhills",35],["محمد","Muhammad","Muhammad",38],["الفتح","Al-Fath","The Victory",29],["الحجرات","Al-Hujurat","The Rooms",18],["ق","Qaf","The Letter Qaf",45],["الذاريات","Adh-Dhariyat","The Winnowing Winds",60],["الطور","At-Tur","The Mount",49],["النجم","An-Najm","The Star",62],["القمر","Al-Qamar","The Moon",55],["الرحمن","Ar-Rahman","The Most Merciful",78],["الواقعة","Al-Waqi’ah","The Inevitable",96],["الحديد","Al-Hadid","The Iron",29],["المجادلة","Al-Mujadilah","The Pleading Woman",22],["الحشر","Al-Hashr","The Exile",24],["الممتحنة","Al-Mumtahanah","She That Is to Be Examined",13],["الصف","As-Saff","The Ranks",14],["الجمعة","Al-Jumu’ah","Friday",11],["المنافقون","Al-Munafiqun","The Hypocrites",11],["التغابن","At-Taghabun","Mutual Disillusion",18],["الطلاق","At-Talaq","Divorce",12],["التحريم","At-Tahrim","The Prohibition",12],["الملك","Al-Mulk","The Sovereignty",30],["القلم","Al-Qalam","The Pen",52],["الحاقة","Al-Haqqah","The Reality",52],["المعارج","Al-Ma’arij","The Ascending Stairways",44],["نوح","Nuh","Noah",28],["الجن","Al-Jinn","The Jinn",28],["المزمل","Al-Muzzammil","The Enshrouded One",20],["المدثر","Al-Muddaththir","The Cloaked One",56],["القيامة","Al-Qiyamah","The Resurrection",40],["الإنسان","Al-Insan","Man",31],["المرسلات","Al-Mursalat","The Emissaries",50],["النبأ","An-Naba","The Tidings",40],["النازعات","An-Nazi’at","Those Who Drag Forth",46],["عبس","’Abasa","He Frowned",42],["التكوير","At-Takwir","The Overthrowing",29],["الانفطار","Al-Infitar","The Cleaving",19],["المطففين","Al-Mutaffifin","The Defrauding",36],["الانشقاق","Al-Inshiqaq","The Sundering",25],["البروج","Al-Buruj","The Mansions of the Stars",22],["الطارق","At-Tariq","The Nightcomer",17],["الأعلى","Al-A’la","The Most High",19],["الغاشية","Al-Ghashiyah","The Overwhelming",26],["الفجر","Al-Fajr","The Dawn",30],["البلد","Al-Balad","The City",20],["الشمس","Ash-Shams","The Sun",15],["الليل","Al-Layl","The Night",21],["الضحى","Ad-Duha","The Morning Hours",11],["الشرح","Ash-Sharh","The Relief",8],["التين","At-Tin","The Fig",8],["العلق","Al-’Alaq","The Clot",19],["القدر","Al-Qadr","The Power",5],["البينة","Al-Bayyinah","The Clear Proof",8],["الزلزلة","Az-Zalzalah","The Earthquake",8],["العاديات","Al-’Adiyat","The Courser",11],["القارعة","Al-Qari’ah","The Calamity",11],["التكاثر","At-Takathur","The Rivalry in World Increase",8],["العصر","Al-’Asr","The Declining Day",3],["الهمزة","Al-Humazah","The Traducer",9],["الفيل","Al-Fil","The Elephant",5],["قريش","Quraysh","Quraysh",4],["الماعون","Al-Ma’un","Small Kindnesses",7],["الكوثر","Al-Kawthar","Abundance",3],["الكافرون","Al-Kafirun","The Disbelievers",6],["النصر","An-Nasr","The Divine Support",3],["المسد","Al-Masad","The Palm Fiber",5],["الإخلاص","Al-Ikhlas","Sincerity",4],["الفلق","Al-Falaq","The Daybreak",5],["الناس","An-Nas","Mankind",6]];
-  var IMAMS = [{"id":"binhumaid","c":"mk","now":true,"en":"Saleh Bin Humaid","sh":"Bin Humaid","ar":"صالح بن عبدالله بن حميد","arS":"صالح بن حميد","since":1404,"line":"Born in Buraydah in 1369 AH. Led prayers at the Grand Mosque in 1403 AH and was appointed in 1404 AH, the first holder of a doctorate to be appointed imam there.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=237&catid=84"],"lab":"شيخ حميد - Sheikh Humaid"},{"id":"sudais","c":"mk","now":true,"en":"Abdul Rahman Sudais","sh":"Sudais","ar":"عبدالرحمن بن عبدالعزيز السديس","arS":"عبدالرحمن السديس","since":1404,"line":"Born in Riyadh in 1382 AH. Imam and khateeb of the Grand Mosque since 1404 AH; head of Religious Affairs at the Two Holy Mosques since 1445 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=238&catid=84"],"lab":"شيخ السديس - Sheikh Sudais","photo":"img/imams/sudais.jpg"},{"id":"khayyat-usama","c":"mk","now":true,"en":"Usaamah Khayaat","sh":"Khayaat","ar":"أسامة بن عبدالله خياط","arS":"أسامة خياط","since":1418,"line":"Born in Makkah, son of Sheikh Abdullah Khayyat. Imam and khateeb of the Grand Mosque since 1418 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=239&catid=84"],"lab":"شيخ خياط  - Sheikh Khayyat","photo":"img/imams/khayyat-usama.jpg"},{"id":"muaiqly","c":"mk","now":true,"en":"Maher Al Mu'ayqali","sh":"Al Mu'ayqali","ar":"ماهر بن حمد المعيقلي","arS":"ماهر المعيقلي","since":1428,"line":"Led Taraweeh at the Prophet’s Mosque in 1426 and 1427 AH, then Taraweeh and Tahajjud at the Grand Mosque in 1428 AH, when he was appointed imam.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=244&catid=84"],"lab":"ماهر المعيقلي - Mahir Al Mu'ayqali","photo":"img/imams/muaiqly.jpg"},{"id":"juhany","c":"mk","now":true,"en":"Abdullah Juhany","sh":"Juhany","ar":"عبدالله بن عواد الجهني","arS":"عبدالله الجهني","since":1426,"line":"Born in Madinah in 1396 AH. Led prayers at the Prophet’s Mosque and Quba Mosque, then Taraweeh at the Grand Mosque from 1426 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=245&catid=84"],"lab":"عبدالله الجهني - Sheikh Juhany","photo":"img/imams/juhany.jpg"},{"id":"ghazzawi","c":"mk","now":true,"en":"Faysal Ghazzawi","sh":"Ghazzawi","ar":"فيصل بن جميل غزاوي","arS":"فيصل غزاوي","since":1428,"line":"Born in 1385 AH. One of the imams of the Grand Mosque since his appointment in 1428 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=246&catid=84"],"lab":"فيصل غزاوي - Sheikh Ghazzawi","photo":"img/imams/ghazzawi.jpg"},{"id":"baleelah","c":"mk","now":true,"en":"Bander Baleelah","sh":"Baleelah","ar":"بندر بن عبدالعزيز بليلة","arS":"بندر بليلة","since":1434,"line":"Born in Makkah in 1395 AH. Led Taraweeh in 1434 AH and became an imam of the Grand Mosque on 4 Dhul Hijjah 1434 AH; khateeb since 1441 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=240&catid=84"],"lab":"شيخ بليلة - Sheikh Baleela","photo":"img/imams/baleelah.jpg"},{"id":"dosari","c":"mk","now":true,"en":"Yasir Dossary","sh":"Dossary","ar":"ياسر بن راشد الدوسري","arS":"ياسر الدوسري","since":1436,"line":"Born in al-Kharj in 1400 AH. Appointed to lead Taraweeh at the Grand Mosque in Ramadan 1436 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=247&catid=84"],"lab":"شيخ  الدوسري - Sheikh Dosary","photo":"img/imams/dosari.jpg"},{"id":"turki","c":"mk","now":true,"en":"Badr Al Turki","sh":"Al Turki","ar":"بدر بن محمد التركي","arS":"بدر التركي","since":1445,"line":"Born in Buraydah in 1404 AH. Led the first night of Taraweeh 1445 AH; his first Maghrib as an imam of the Grand Mosque is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=255&catid=84"],"lab":"Sheikh Badr الشيخ بدر التركي","photo":"img/imams/turki.jpg"},{"id":"shamsaan","c":"mk","now":true,"en":"Al Waleed Al Shamsaan","sh":"Al Shamsaan","ar":"الوليد بن خالد الشمسان","arS":"الوليد الشمسان","since":1446,"line":"Listed by the Presidency among the imams of the Grand Mosque. His first Fajr there, on 6 October 2024, is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"Sheikh Shamsaan - للشيخ الشمسان","photo":"img/imams/shamsaan.jpg"},{"id":"khulayfi","c":"mk","now":false,"en":"Abdullah Al Khulayfi","sh":"Al Khulayfi","ar":"عبدالله بن محمد الخليفي","arS":"عبدالله الخليفي","since":null,"line":"Imam and khateeb of the Grand Mosque. In 1384 AH he asked King Faisal to lead the Maghrib prayer there.","src":["Saudi Press Agency","https://www.spa.gov.sa/1378082"],"lab":"عبدالله الخليفي - Sheikh Khulaifi"},{"id":"khayyat-abdullah","c":"mk","now":false,"en":"Abdullah Khayyat","sh":"Abdullah Khayyat","ar":"عبدالله بن عبدالغني خياط","arS":"عبدالله خياط","since":null,"line":"Imam and khateeb of the Grand Mosque and a member of the Council of Senior Scholars; father of Sheikh Usama Khayyat.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=239&catid=84"],"lab":null},{"id":"subayyil-muhammad","c":"mk","now":false,"en":"Muhammad As Subayyil","sh":"As Subayyil","ar":"محمد بن عبدالله السبيل","arS":"محمد السبيل","since":null,"line":"Imam, khateeb and teacher at the Grand Mosque, member of the Council of Senior Scholars and a former head of the Presidency for the Two Holy Mosques.","src":["Saudi Press Agency","https://www.spa.gov.sa/1400014"],"lab":"شيخ السبيل  - Sheikh Subbyyil"},{"id":"subayyil-umar","c":"mk","now":false,"en":"Umar As Subayyil","sh":"Umar As Subayyil","ar":"عمر بن محمد السبيل","arS":"عمر السبيل","since":null,"line":"Imam and khateeb of the Grand Mosque, and a graduate of the Grand Mosque’s institute.","src":["Saudi Press Agency","https://sp.spa.gov.sa/viewfullstory.php?lang=ar&newsid=2224119"],"lab":"شيخ عمر السبيل - Sheikh Omer"},{"id":"jaber","c":"mk","now":false,"en":"Ali Jaber","sh":"Ali Jaber","ar":"علي بن عبدالله جابر","arS":"علي جابر","since":null,"line":"Led prayers at the Grand Mosque from 1401 to 1409 AH; his Fajr of 1401 AH is in this archive.","src":["haramain.info","http://www.haramain.info/2010/10/chapter-017-sura-al-isra.html"],"lab":"شيخ علي جابر  - Sheikh Jaber"},{"id":"shuraim","c":"mk","now":false,"en":"Saud Ash Shuraim","sh":"Ash Shuraim","ar":"سعود بن إبراهيم الشريم","arS":"سعود الشريم","since":null,"line":"Named among the imams of the Grand Mosque in 1436 AH. His recordings in this archive run from 1413 to 1440 AH.","src":["Saudi Press Agency","https://www.spa.gov.sa/1378083"],"lab":"شيخ  الشريم - Sheikh Shuraim"},{"id":"ghamdi","c":"mk","now":false,"en":"Khalid Al Ghamdi","sh":"Al Ghamdi","ar":"خالد بن علي الغامدي","arS":"خالد الغامدي","since":null,"line":"Named among the imams of the Grand Mosque in 1436 AH. His first Isha, in January 2008, is in this archive.","src":["Saudi Press Agency","https://www.spa.gov.sa/1378083"],"lab":"خالد الغامدي - Khalid Al Ghamdi"},{"id":"hudhaify","c":"md","now":true,"en":"Ali Hudhaify","sh":"Ali Hudhaify","ar":"علي بن عبدالرحمن الحذيفي","arS":"علي الحذيفي","since":1399,"line":"Born in 1366 AH. Imam and khateeb of the Prophet’s Mosque from 1399 AH, of the Grand Mosque in 1401 AH, and of the Prophet’s Mosque again since 1402 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=251&catid=84"],"lab":"شيخ الحذيفي  - Sheikh Hudaify","photo":"img/imams/hudhaify.jpg"},{"id":"thubaity","c":"md","now":true,"en":"Abdul Bari Ath Thubaity","sh":"Ath Thubaity","ar":"عبدالباري بن عواض الثبيتي","arS":"عبدالباري الثبيتي","since":1414,"line":"Born in Makkah in 1380 AH. Led Taraweeh and Qiyam at the Grand Mosque for four years from 1410 AH; imam and khateeb of the Prophet’s Mosque since 1414 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=252&catid=84"],"lab":"شيخ الثبيتي - Sheikh Thubaity","photo":"img/imams/thubaity.jpg"},{"id":"alalsheikh","c":"md","now":true,"en":"Hussain Aal Sheikh","sh":"Aal Sheikh","ar":"حسين بن عبدالعزيز آل الشيخ","arS":"حسين آل الشيخ","since":1418,"line":"Born in 1384 AH. Imam of the Prophet’s Mosque since 1418 AH and a teacher there since 1419 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=250&catid=84"],"lab":"شيخ آل الشيخ - Sheikh Ale Sheikh","photo":"img/imams/alalsheikh.jpg"},{"id":"qasim","c":"md","now":true,"en":"Abdul Muhsin Al Qasim","sh":"Al Qasim","ar":"عبدالمحسن بن محمد القاسم","arS":"عبدالمحسن القاسم","since":1418,"line":"Born in Makkah in 1388 AH. Imam and khateeb of the Prophet’s Mosque since 1418 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=253&catid=84"],"lab":"شيخ القاسم  - Sheikh Qasim","photo":"img/imams/qasim.jpg"},{"id":"budair","c":"md","now":true,"en":"Salaah Al Budair","sh":"Al Budair","ar":"صلاح بن محمد البدير","arS":"صلاح البدير","since":1419,"line":"Born in al-Hofuf in 1390 AH. Imam and khateeb of the Prophet’s Mosque since 1419 AH; he also led Taraweeh at the Grand Mosque in 1426 and 1427 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=249&catid=84"],"lab":"شيخ البدير - Sheikh Budair","photo":"img/imams/budair.jpg"},{"id":"buayjan","c":"md","now":true,"en":"Abdullah Buayjaan","sh":"Buayjaan","ar":"عبدالله بن عبدالرحمن البعيجان","arS":"عبدالله البعيجان","since":1434,"line":"Appointed imam of the Prophet’s Mosque by royal order on 4 Dhul Hijjah 1434 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=248&catid=84"],"lab":"الشيخ البعيجان - Sheikh Bu'ayjaan","photo":"img/imams/buayjan.jpg"},{"id":"muhanna","c":"md","now":true,"en":"Khalid Al Muhanna","sh":"Al Muhanna","ar":"خالد بن سليمان المهنا","arS":"خالد المهنا","since":1436,"line":"Added to the imams of the Prophet’s Mosque for Ramadan 1436 AH by royal approval.","src":["Saudi Press Agency","https://www.spa.gov.sa/1372864"],"lab":"الشيخ المهنا - Sheikh Muhanna","photo":"img/imams/muhanna.jpg"},{"id":"hudhaify-ahmad","c":"md","now":true,"en":"Ahmad Ali Hudhaify","sh":"Ahmad Hudhaify","ar":"أحمد بن علي الحذيفي","arS":"أحمد الحذيفي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque. He led the first night of Taraweeh 1446 AH there.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"شيخ أحمد الحذيفي - Sheikh Ahmad al Hudhaify","photo":"img/imams/hudhaify-ahmad.jpg"},{"id":"barhaji","c":"md","now":true,"en":"Muhammad Barhaji","sh":"Barhaji","ar":"محمد بن أحمد برهجي","arS":"محمد برهجي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque. His first Isha, on 6 October 2024, is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"شيخ برهجي - Sheikh Barhaji","photo":"img/imams/barhaji.jpg"},{"id":"quraafi","c":"md","now":true,"en":"Abdullah Quraafy","sh":"Quraafy","ar":"عبدالله بن عبدالمحسن القرافي","arS":"عبدالله القرافي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque. His first Fajr, on 6 October 2024, is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"الشيخ عبدالله القرافيSheikh Quraafi","photo":"img/imams/quraafi.jpg"},{"id":"maghamsi","c":"md","now":true,"en":"Salah Al Maghamsi","sh":"Al Maghamsi","ar":"صالح بن عواد المغامسي","arS":"صالح المغامسي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"الشيخ المغامسي - Sheikh Maghamsi","photo":"img/imams/maghamsi.jpg"},{"id":"binsaleh","c":"md","now":false,"en":"Abdul Aziz bin Saleh","sh":"Bin Saleh","ar":"عبدالعزيز بن صالح","arS":"عبدالعزيز بن صالح","since":null,"line":"Imam and khateeb of the Prophet’s Mosque. The Presidency publishes the Mushaf of the Prophet’s Mosque in his voice and holds a forum on his work there.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D9%86%D8%AF%D9%88%D8%A7%D8%AA-%D9%88%D9%85%D9%84%D8%AA%D9%82%D9%8A%D8%A7%D8%AA/sheikh-abdulaziz-bin-saleh-forum"],"lab":null},{"id":"ayyub","c":"md","now":false,"en":"Muhammad Ayyub","sh":"Ayyub","ar":"محمد أيوب يوسف","arS":"محمد أيوب","since":null,"line":"His Taraweeh of 1410 AH at the Prophet’s Mosque is in this archive. He returned for Ramadan 1436 AH by royal approval.","src":["Saudi Press Agency","https://www.spa.gov.sa/1372864"],"lab":"محمد أيوب - Sheikh Ayub"},{"id":"akhdar","c":"md","now":false,"en":"Ibrahim Al Akhdar","sh":"Al Akhdar","ar":"إبراهيم الأخضر القيم","arS":"إبراهيم الأخضر","since":null,"line":"Born in Madinah in 1364 AH. From 1406 AH, for nine years, he led prayers at the Prophet’s Mosque; Shaykh al-Qurraʾ of the Prophet’s Mosque.","src":["King Fahd Complex audio library","https://audio.qurancomplex.gov.sa/site/reader.php?ID=4"],"lab":"الشيخ الأخضر - Sheikh Al Akhdar"},{"id":"hameed-ahmad","c":"md","now":false,"en":"Ahmad Taleb Hameed","sh":"Ahmad Hameed","ar":"أحمد طالب بن حميد","arS":"أحمد بن طالب بن حميد","since":null,"line":"Led Taraweeh at the Prophet’s Mosque in 1436 AH. His first Maghrib there, in October 2013, is in this archive.","src":["Saudi Press Agency","https://www.spa.gov.sa/1372897"],"lab":"الشيخ إبن حميد - Sheikh Hameed"}];
+  var IMAMS = [{"id":"binhumaid","c":"mk","now":true,"en":"Saleh Bin Humaid","sh":"Bin Humaid","ar":"صالح بن عبدالله بن حميد","arS":"صالح بن حميد","since":1404,"line":"Born in Buraydah in 1369 AH. Led prayers at the Grand Mosque in 1403 AH and was appointed in 1404 AH, the first holder of a doctorate to be appointed imam there.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=237&catid=84"],"lab":"شيخ حميد - Sheikh Humaid"},{"id":"sudais","c":"mk","now":true,"en":"Abdul Rahman Sudais","sh":"Sudais","ar":"عبدالرحمن بن عبدالعزيز السديس","arS":"عبدالرحمن السديس","since":1404,"line":"Born in Riyadh in 1382 AH. Imam and khateeb of the Grand Mosque since 1404 AH; head of Religious Affairs at the Two Holy Mosques since 1445 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=238&catid=84"],"lab":"شيخ السديس - Sheikh Sudais","photo":"img/imams/sudais.jpg","full":"img/imams/full/sudais.jpg"},{"id":"khayyat-usama","c":"mk","now":true,"en":"Usaamah Khayaat","sh":"Khayaat","ar":"أسامة بن عبدالله خياط","arS":"أسامة خياط","since":1418,"line":"Born in Makkah, son of Sheikh Abdullah Khayyat. Imam and khateeb of the Grand Mosque since 1418 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=239&catid=84"],"lab":"شيخ خياط  - Sheikh Khayyat","photo":"img/imams/khayyat-usama.jpg","full":"img/imams/full/khayyat-usama.jpg"},{"id":"muaiqly","c":"mk","now":true,"en":"Maher Al Mu'ayqali","sh":"Al Mu'ayqali","ar":"ماهر بن حمد المعيقلي","arS":"ماهر المعيقلي","since":1428,"line":"Led Taraweeh at the Prophet’s Mosque in 1426 and 1427 AH, then Taraweeh and Tahajjud at the Grand Mosque in 1428 AH, when he was appointed imam.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=244&catid=84"],"lab":"ماهر المعيقلي - Mahir Al Mu'ayqali","photo":"img/imams/muaiqly.jpg","full":"img/imams/full/muaiqly.jpg"},{"id":"juhany","c":"mk","now":true,"en":"Abdullah Juhany","sh":"Juhany","ar":"عبدالله بن عواد الجهني","arS":"عبدالله الجهني","since":1426,"line":"Born in Madinah in 1396 AH. Led prayers at the Prophet’s Mosque and Quba Mosque, then Taraweeh at the Grand Mosque from 1426 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=245&catid=84"],"lab":"عبدالله الجهني - Sheikh Juhany","photo":"img/imams/juhany.jpg","full":"img/imams/full/juhany.jpg"},{"id":"ghazzawi","c":"mk","now":true,"en":"Faysal Ghazzawi","sh":"Ghazzawi","ar":"فيصل بن جميل غزاوي","arS":"فيصل غزاوي","since":1428,"line":"Born in 1385 AH. One of the imams of the Grand Mosque since his appointment in 1428 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=246&catid=84"],"lab":"فيصل غزاوي - Sheikh Ghazzawi","photo":"img/imams/ghazzawi.jpg","full":"img/imams/full/ghazzawi.jpg"},{"id":"baleelah","c":"mk","now":true,"en":"Bander Baleelah","sh":"Baleelah","ar":"بندر بن عبدالعزيز بليلة","arS":"بندر بليلة","since":1434,"line":"Born in Makkah in 1395 AH. Led Taraweeh in 1434 AH and became an imam of the Grand Mosque on 4 Dhul Hijjah 1434 AH; khateeb since 1441 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=240&catid=84"],"lab":"شيخ بليلة - Sheikh Baleela","photo":"img/imams/baleelah.jpg","full":"img/imams/full/baleelah.jpg"},{"id":"dosari","c":"mk","now":true,"en":"Yasir Dossary","sh":"Dossary","ar":"ياسر بن راشد الدوسري","arS":"ياسر الدوسري","since":1436,"line":"Born in al-Kharj in 1400 AH. Appointed to lead Taraweeh at the Grand Mosque in Ramadan 1436 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=247&catid=84"],"lab":"شيخ  الدوسري - Sheikh Dosary","photo":"img/imams/dosari.jpg","full":"img/imams/full/dosari.jpg"},{"id":"turki","c":"mk","now":true,"en":"Badr Al Turki","sh":"Al Turki","ar":"بدر بن محمد التركي","arS":"بدر التركي","since":1445,"line":"Born in Buraydah in 1404 AH. Led the first night of Taraweeh 1445 AH; his first Maghrib as an imam of the Grand Mosque is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=255&catid=84"],"lab":"Sheikh Badr الشيخ بدر التركي","photo":"img/imams/turki.jpg","full":"img/imams/full/turki.jpg"},{"id":"shamsaan","c":"mk","now":true,"en":"Al Waleed Al Shamsaan","sh":"Al Shamsaan","ar":"الوليد بن خالد الشمسان","arS":"الوليد الشمسان","since":1446,"line":"Listed by the Presidency among the imams of the Grand Mosque. His first Fajr there, on 6 October 2024, is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"Sheikh Shamsaan - للشيخ الشمسان","photo":"img/imams/shamsaan.jpg","full":"img/imams/full/shamsaan.jpg"},{"id":"khulayfi","c":"mk","now":false,"en":"Abdullah Al Khulayfi","sh":"Al Khulayfi","ar":"عبدالله بن محمد الخليفي","arS":"عبدالله الخليفي","since":null,"line":"Imam and khateeb of the Grand Mosque. In 1384 AH he asked King Faisal to lead the Maghrib prayer there.","src":["Saudi Press Agency","https://www.spa.gov.sa/1378082"],"lab":"عبدالله الخليفي - Sheikh Khulaifi"},{"id":"khayyat-abdullah","c":"mk","now":false,"en":"Abdullah Khayyat","sh":"Abdullah Khayyat","ar":"عبدالله بن عبدالغني خياط","arS":"عبدالله خياط","since":null,"line":"Imam and khateeb of the Grand Mosque and a member of the Council of Senior Scholars; father of Sheikh Usama Khayyat.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=239&catid=84"],"lab":null},{"id":"subayyil-muhammad","c":"mk","now":false,"en":"Muhammad As Subayyil","sh":"As Subayyil","ar":"محمد بن عبدالله السبيل","arS":"محمد السبيل","since":null,"line":"Imam, khateeb and teacher at the Grand Mosque, member of the Council of Senior Scholars and a former head of the Presidency for the Two Holy Mosques.","src":["Saudi Press Agency","https://www.spa.gov.sa/1400014"],"lab":"شيخ السبيل  - Sheikh Subbyyil"},{"id":"subayyil-umar","c":"mk","now":false,"en":"Umar As Subayyil","sh":"Umar As Subayyil","ar":"عمر بن محمد السبيل","arS":"عمر السبيل","since":null,"line":"Imam and khateeb of the Grand Mosque, and a graduate of the Grand Mosque’s institute.","src":["Saudi Press Agency","https://sp.spa.gov.sa/viewfullstory.php?lang=ar&newsid=2224119"],"lab":"شيخ عمر السبيل - Sheikh Omer"},{"id":"jaber","c":"mk","now":false,"en":"Ali Jaber","sh":"Ali Jaber","ar":"علي بن عبدالله جابر","arS":"علي جابر","since":null,"line":"Led prayers at the Grand Mosque from 1401 to 1409 AH; his Fajr of 1401 AH is in this archive.","src":["haramain.info","http://www.haramain.info/2010/10/chapter-017-sura-al-isra.html"],"lab":"شيخ علي جابر  - Sheikh Jaber"},{"id":"shuraim","c":"mk","now":false,"en":"Saud Ash Shuraim","sh":"Ash Shuraim","ar":"سعود بن إبراهيم الشريم","arS":"سعود الشريم","since":null,"line":"Named among the imams of the Grand Mosque in 1436 AH. His recordings in this archive run from 1413 to 1440 AH.","src":["Saudi Press Agency","https://www.spa.gov.sa/1378083"],"lab":"شيخ  الشريم - Sheikh Shuraim"},{"id":"ghamdi","c":"mk","now":false,"en":"Khalid Al Ghamdi","sh":"Al Ghamdi","ar":"خالد بن علي الغامدي","arS":"خالد الغامدي","since":null,"line":"Named among the imams of the Grand Mosque in 1436 AH. His first Isha, in January 2008, is in this archive.","src":["Saudi Press Agency","https://www.spa.gov.sa/1378083"],"lab":"خالد الغامدي - Khalid Al Ghamdi"},{"id":"hudhaify","c":"md","now":true,"en":"Ali Hudhaify","sh":"Ali Hudhaify","ar":"علي بن عبدالرحمن الحذيفي","arS":"علي الحذيفي","since":1399,"line":"Born in 1366 AH. Imam and khateeb of the Prophet’s Mosque from 1399 AH, of the Grand Mosque in 1401 AH, and of the Prophet’s Mosque again since 1402 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=251&catid=84"],"lab":"شيخ الحذيفي  - Sheikh Hudaify","photo":"img/imams/hudhaify.jpg","full":"img/imams/full/hudhaify.jpg"},{"id":"thubaity","c":"md","now":true,"en":"Abdul Bari Ath Thubaity","sh":"Ath Thubaity","ar":"عبدالباري بن عواض الثبيتي","arS":"عبدالباري الثبيتي","since":1414,"line":"Born in Makkah in 1380 AH. Led Taraweeh and Qiyam at the Grand Mosque for four years from 1410 AH; imam and khateeb of the Prophet’s Mosque since 1414 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=252&catid=84"],"lab":"شيخ الثبيتي - Sheikh Thubaity","photo":"img/imams/thubaity.jpg","full":"img/imams/full/thubaity.jpg"},{"id":"alalsheikh","c":"md","now":true,"en":"Hussain Aal Sheikh","sh":"Aal Sheikh","ar":"حسين بن عبدالعزيز آل الشيخ","arS":"حسين آل الشيخ","since":1418,"line":"Born in 1384 AH. Imam of the Prophet’s Mosque since 1418 AH and a teacher there since 1419 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=250&catid=84"],"lab":"شيخ آل الشيخ - Sheikh Ale Sheikh","photo":"img/imams/alalsheikh.jpg","full":"img/imams/full/alalsheikh.jpg"},{"id":"qasim","c":"md","now":true,"en":"Abdul Muhsin Al Qasim","sh":"Al Qasim","ar":"عبدالمحسن بن محمد القاسم","arS":"عبدالمحسن القاسم","since":1418,"line":"Born in Makkah in 1388 AH. Imam and khateeb of the Prophet’s Mosque since 1418 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=253&catid=84"],"lab":"شيخ القاسم  - Sheikh Qasim","photo":"img/imams/qasim.jpg","full":"img/imams/full/qasim.jpg"},{"id":"budair","c":"md","now":true,"en":"Salaah Al Budair","sh":"Al Budair","ar":"صلاح بن محمد البدير","arS":"صلاح البدير","since":1419,"line":"Born in al-Hofuf in 1390 AH. Imam and khateeb of the Prophet’s Mosque since 1419 AH; he also led Taraweeh at the Grand Mosque in 1426 and 1427 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=249&catid=84"],"lab":"شيخ البدير - Sheikh Budair","photo":"img/imams/budair.jpg","full":"img/imams/full/budair.jpg"},{"id":"buayjan","c":"md","now":true,"en":"Abdullah Buayjaan","sh":"Buayjaan","ar":"عبدالله بن عبدالرحمن البعيجان","arS":"عبدالله البعيجان","since":1434,"line":"Appointed imam of the Prophet’s Mosque by royal order on 4 Dhul Hijjah 1434 AH.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86?view=article&id=248&catid=84"],"lab":"الشيخ البعيجان - Sheikh Bu'ayjaan","photo":"img/imams/buayjan.jpg","full":"img/imams/full/buayjan.jpg"},{"id":"muhanna","c":"md","now":true,"en":"Khalid Al Muhanna","sh":"Al Muhanna","ar":"خالد بن سليمان المهنا","arS":"خالد المهنا","since":1436,"line":"Added to the imams of the Prophet’s Mosque for Ramadan 1436 AH by royal approval.","src":["Saudi Press Agency","https://www.spa.gov.sa/1372864"],"lab":"الشيخ المهنا - Sheikh Muhanna","photo":"img/imams/muhanna.jpg","full":"img/imams/full/muhanna.jpg"},{"id":"hudhaify-ahmad","c":"md","now":true,"en":"Ahmad Ali Hudhaify","sh":"Ahmad Hudhaify","ar":"أحمد بن علي الحذيفي","arS":"أحمد الحذيفي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque. He led the first night of Taraweeh 1446 AH there.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"شيخ أحمد الحذيفي - Sheikh Ahmad al Hudhaify","photo":"img/imams/hudhaify-ahmad.jpg","full":"img/imams/full/hudhaify-ahmad.jpg"},{"id":"barhaji","c":"md","now":true,"en":"Muhammad Barhaji","sh":"Barhaji","ar":"محمد بن أحمد برهجي","arS":"محمد برهجي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque. His first Isha, on 6 October 2024, is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"شيخ برهجي - Sheikh Barhaji","photo":"img/imams/barhaji.jpg","full":"img/imams/full/barhaji.jpg"},{"id":"quraafi","c":"md","now":true,"en":"Abdullah Quraafy","sh":"Quraafy","ar":"عبدالله بن عبدالمحسن القرافي","arS":"عبدالله القرافي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque. His first Fajr, on 6 October 2024, is in this archive.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"الشيخ عبدالله القرافيSheikh Quraafi","photo":"img/imams/quraafi.jpg","full":"img/imams/full/quraafi.jpg"},{"id":"maghamsi","c":"md","now":true,"en":"Salah Al Maghamsi","sh":"Al Maghamsi","ar":"صالح بن عواد المغامسي","arS":"صالح المغامسي","since":null,"line":"Listed by the Presidency among the imams of the Prophet’s Mosque.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D8%B9%D9%84%D9%85%D8%A7%D8%A1-%D9%88%D9%85%D8%B4%D8%A7%D8%A6%D8%AE-%D8%A7%D9%84%D8%AD%D8%B1%D9%85%D9%8A%D9%86"],"lab":"الشيخ المغامسي - Sheikh Maghamsi","photo":"img/imams/maghamsi.jpg","full":"img/imams/full/maghamsi.jpg"},{"id":"binsaleh","c":"md","now":false,"en":"Abdul Aziz bin Saleh","sh":"Bin Saleh","ar":"عبدالعزيز بن صالح","arS":"عبدالعزيز بن صالح","since":null,"line":"Imam and khateeb of the Prophet’s Mosque. The Presidency publishes the Mushaf of the Prophet’s Mosque in his voice and holds a forum on his work there.","src":["Presidency of Religious Affairs","https://prh.gov.sa/ar/%D9%86%D8%AF%D9%88%D8%A7%D8%AA-%D9%88%D9%85%D9%84%D8%AA%D9%82%D9%8A%D8%A7%D8%AA/sheikh-abdulaziz-bin-saleh-forum"],"lab":null},{"id":"ayyub","c":"md","now":false,"en":"Muhammad Ayyub","sh":"Ayyub","ar":"محمد أيوب يوسف","arS":"محمد أيوب","since":null,"line":"His Taraweeh of 1410 AH at the Prophet’s Mosque is in this archive. He returned for Ramadan 1436 AH by royal approval.","src":["Saudi Press Agency","https://www.spa.gov.sa/1372864"],"lab":"محمد أيوب - Sheikh Ayub"},{"id":"akhdar","c":"md","now":false,"en":"Ibrahim Al Akhdar","sh":"Al Akhdar","ar":"إبراهيم الأخضر القيم","arS":"إبراهيم الأخضر","since":null,"line":"Born in Madinah in 1364 AH. From 1406 AH, for nine years, he led prayers at the Prophet’s Mosque; Shaykh al-Qurraʾ of the Prophet’s Mosque.","src":["King Fahd Complex audio library","https://audio.qurancomplex.gov.sa/site/reader.php?ID=4"],"lab":"الشيخ الأخضر - Sheikh Al Akhdar"},{"id":"hameed-ahmad","c":"md","now":false,"en":"Ahmad Taleb Hameed","sh":"Ahmad Hameed","ar":"أحمد طالب بن حميد","arS":"أحمد بن طالب بن حميد","since":null,"line":"Led Taraweeh at the Prophet’s Mosque in 1436 AH. His first Maghrib there, in October 2013, is in this archive.","src":["Saudi Press Agency","https://www.spa.gov.sa/1372897"],"lab":"الشيخ إبن حميد - Sheikh Hameed"}];
+  var AX_IDX = {"turki": "HaramainTurki", "barhaji": "HaramainBurhaji", "dosari": "HaramainDossary", "muaiqly": "HaramainMaahir", "baleelah": "HaramainBaleelah", "thubaity": "HaramainThubaiti", "qasim": "HaramainQasim", "sudais": "HaramainSudais", "juhany": "HaramainJuhany", "khayyat-abdullah": "HaramainKhayaaat", "khulayfi": "HaramainKhulayfee", "hudhaify": "HaramainHudhayfee", "jaber": "HaramainAliJaber", "akhdar": "HaramainAkhdhar", "muhanna": "HaramainMuhanna", "ayyub": "HaramainAyub", "subayyil-muhammad": "HaramainSubbayil", "budair": "HaramainBudair", "shuraim": "HaramainShuraim", "ghamdi": "HaramainGhamdi", "alalsheikh": "HaramainSheikh", "buayjan": "HaramainBuayjaan", "hameed-ahmad": "HaramainHameed", "hudhaify-ahmad": "HaramainHudhayfeee", "quraafi": "HaramainQuraafi", "khayyat-usama": "HaramainKhayaat", "ghazzawi": "HaramainGhazzawi", "binhumaid": "HaramainHumaid"};
   var BOOT = JSON.parse(document.getElementById('boot').textContent);
   var AUDIO_BASE = 'https://mirrors.quranicaudio.com/haramain/';
   var POST_BASE = 'https://www.haramain.info/';
-  var REMOTE_OK = /(^|\.)haramain\.(info|com)$/.test(location.hostname); // the live site streams full recordings and embeds videos; elsewhere a probe decides
+  var REMOTE_OK = /(^|\.)(haramain\.(info|com)|github\.io)$/.test(location.hostname); // the live site streams full recordings and embeds videos; elsewhere a probe decides
   var VID = 'vid/';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var IM = {}; IMAMS.forEach(function (i) { IM[i.id] = i; });
-  var P = { fajr: ['Fajr', 'الفجر'], maghrib: ['Maghrib', 'المغرب'], isha: ['Isha', 'العشاء'], jumuah: ['Jumuʿah', 'الجمعة'], taraweeh: ['Taraweeh', 'التراويح'], tahajjud: ['Tahajjud', 'التهجد'], eid: ['Eid prayer', 'صلاة العيد'], istisqa: ['Prayer for rain', 'الاستسقاء'] };
-  var PORDER = { tahajjud: 0, fajr: 1, jumuah: 2, eid: 2, istisqa: 2, maghrib: 3, isha: 4, taraweeh: 5 };
+  var P = { fajr: ['Fajr', 'الفجر'], maghrib: ['Maghrib', 'المغرب'], isha: ['Isha', 'العشاء'], jumuah: ['Jumuʿah', 'الجمعة'], taraweeh: ['Taraweeh', 'التراويح'], tahajjud: ['Tahajjud', 'التهجد'], eid: ['Eid prayer', 'صلاة العيد'], istisqa: ['Prayer for rain', 'الاستسقاء'], dhuhr: ['Dhuhr', 'الظهر'], asr: ['Asr', 'العصر'] };
+  var PORDER = { tahajjud: 0, fajr: 1, dhuhr: 2, jumuah: 2, eid: 2, istisqa: 2, asr: 3, maghrib: 4, isha: 5, taraweeh: 6 };
   var C = {
     mk: { en: 'Makkah', m: 'Masjid al-Haram', ar: 'مكة المكرمة', mar: 'المسجد الحرام', theme: '#050914' },
     md: { en: 'Madinah', m: 'The Prophet’s Mosque', ar: 'المدينة المنورة', mar: 'المسجد النبوي', theme: '#03100a' }
@@ -60,7 +61,7 @@
     if (r.p === 'eid') return r.h && r.h[1] === 10 ? 'Eid al-Fitr' : r.h && r.h[1] === 12 ? 'Eid al-Adha' : 'Eid prayer';
     return P[r.p][0];
   }
-  function recTitle(r) { return prayerName(r) + (r.n ? ' · Night ' + r.n : ''); }
+  function recTitle(r) { return r.ax ? axTitle(r.ax) : prayerName(r) + (r.n ? ' · Night ' + r.n : ''); }
   function imName(id, short) { var i = IM[id]; return i ? (short ? i.sh : i.en) : ''; }
   function imNames(r, short) { return r.im.map(function (id) { return imName(id, short); }).filter(Boolean).join(', '); }
   function sName(n) { return SURAHS[n - 1] ? SURAHS[n - 1][1] : ''; }
@@ -85,8 +86,9 @@
     return list.join(', ');
   }
   function totalT(r) { return r.parts.reduce(function (a, p) { return a + (p.t || 0); }, 0); }
-  function playable(r) { var out = []; r.parts.forEach(function (p, i) { if (p.pv || REMOTE_OK) out.push(i); }); return out; }
-  function srcOf(p) { return REMOTE_OK ? AUDIO_BASE + p.u : p.pv; }
+  function isAbs(u) { return /^https?:/.test(u || ''); }
+  function playable(r) { var out = []; r.parts.forEach(function (p, i) { if (p.pv || REMOTE_OK || isAbs(p.u)) out.push(i); }); return out; }
+  function srcOf(p) { return isAbs(p.u) ? p.u : REMOTE_OK ? AUDIO_BASE + p.u : p.pv; }
   function postUrl(r) { return POST_BASE + r.post + '.html'; }
   function mp3Url(p) { return AUDIO_BASE + p.u; }
   function ytUrl(r) { return r.yt ? 'https://www.youtube.com/watch?v=' + r.yt : ''; }
@@ -116,7 +118,8 @@
     libOpen: false, sheetOpen: false, npOpen: false, palOpen: false, menuOpen: false,
     sleepAt: 0, sleepEnd: false, speed: 1, pop: null, lastFocus: null
   };
-  function indexAll() { S.byId = new Map(); S.all.forEach(function (r) { S.byId.set(r.id, r); }); }
+  function indexAll() { S.byId = new Map(); S.all.forEach(function (r) { S.byId.set(r.id, r); }); (AX.recs || []).forEach(function (r) { S.byId.set(r.id, r); }); applyLive(); }
+  var AX = { data: null, p: null, recs: [], tab: 'taraweeh' }, LIVE = { raw: null, list: [] };
   indexAll();
   function rec(id) { return S.byId.get(id); }
 
@@ -213,7 +216,7 @@
 
   /* ================= this week ================= */
   function weekDays() {
-    var wk = BOOT.week || [BOOT.recent[BOOT.recent.length - 1].d, BOOT.recent[0].d];
+    var wk = wkRange();
     var recent = S.all.filter(function (r) { return r.d >= wk[0] && r.d <= wk[1]; });
     var days = {};
     recent.forEach(function (r) { if (r.c !== S.city) return; (days[r.d] = days[r.d] || []).push(r); });
@@ -260,50 +263,13 @@
       var s = st && st[i.id];
       var sub = [i.since ? 'Imam since ' + i.since + ' AH' : (i.now ? 'Imam today' : 'Earlier imam')];
       if (i.now) sub.push(st ? (s ? fmtNum(s.n) + ' prayers this year' : 'No recordings this year') : '<span class="skel"></span> prayers this year');
-      return '<article class="card" data-im="' + i.id + '"><div class="frame">' + portrait(i.id) + RIM + '<div class="shine arch"></div>' +
-        (official(i.id) ? '' : '<button class="add-ph" data-ph="' + i.id + '" aria-label="Preview a portrait of Sheikh ' + esc(i.en) + ' on this device">' + icon('camera') + '</button>') + '</div>' +
+      return '<article class="card" data-im="' + i.id + '"><div class="frame">' + archPhoto(i.id) + RIM + '</div>' +
         '<div class="cap"><b>' + esc(i.en) + '</b><div class="sub">' + sub.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>' +
         '<button class="card-hit" data-open-imam="' + i.id + '" aria-label="Sheikh ' + esc(i.en) + ', open profile"></button></article>';
     }).join('');
-    var tr = $('#track'); tr.scrollLeft = 0;
-    $('#imNote').textContent = g === 'former' ? 'Earlier imams whose recordings live in the haramain.info archive.' : (g === 'mk' ? 'Masjid al-Haram' : 'The Prophet’s Mosque') + ' · ordered by year of appointment · source: Presidency of Religious Affairs';
-    requestAnimationFrame(arcadeFx);
+    $('#imNote').textContent = g === 'former' ? 'Earlier imams of both mosques. Their full recitations are in the archive.' : (g === 'mk' ? 'Masjid al-Haram' : 'The Prophet’s Mosque') + ' · in order of appointment · Presidency of Religious Affairs';
+    arcSet();
   }
-  var arcRaf = 0;
-  function arcadeFx() {
-    arcRaf = 0;
-    var tr = $('#track'); if (!tr) return;
-    var rect = tr.getBoundingClientRect(), cx = rect.left + rect.width / 2;
-    $$('.card', tr).forEach(function (c) {
-      var r = c.getBoundingClientRect(), w = r.width + 24;
-      var off = clamp(((r.left + r.width / 2) - cx) / w, -3.2, 3.2), a = Math.abs(off);
-      if (RM) { c.style.transform = ''; c.style.opacity = ''; return; }
-      c.style.transform = 'rotateY(' + (-off * 17).toFixed(2) + 'deg) translateZ(' + (-a * 80).toFixed(1) + 'px) translateY(' + (a * 12).toFixed(1) + 'px)';
-      c.style.opacity = (1 - Math.min(a, 3) * .17).toFixed(3);
-    });
-  }
-  function bindArcade() {
-    var tr = $('#track');
-    tr.addEventListener('scroll', function () { if (!arcRaf) arcRaf = requestAnimationFrame(arcadeFx); }, { passive: true });
-    window.addEventListener('resize', function () { if (!arcRaf) arcRaf = requestAnimationFrame(arcadeFx); }, { passive: true });
-    function step(dir) { var c = $('.card', tr); if (!c) return; tr.scrollBy({ left: dir * (c.offsetWidth + 24), behavior: RM ? 'auto' : 'smooth' }); }
-    $('#arcPrev').onclick = function () { step(-1); };
-    $('#arcNext').onclick = function () { step(1); };
-    tr.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { step(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); } });
-    // mouse drag
-    var drag = null;
-    tr.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, l: tr.scrollLeft, moved: false }; });
-    window.addEventListener('pointermove', function (e) {
-      if (!drag) return; var dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; tr.style.scrollSnapType = 'none'; tr.style.cursor = 'grabbing'; }
-      if (drag.moved) tr.scrollLeft = drag.l - dx;
-    });
-    window.addEventListener('pointerup', function () {
-      if (!drag) return; var moved = drag.moved; drag = null; tr.style.cursor = '';
-      if (moved) { tr.addEventListener('click', function k(ev) { ev.stopPropagation(); ev.preventDefault(); tr.removeEventListener('click', k, true); }, true); setTimeout(function () { tr.style.scrollSnapType = ''; }, 30); }
-    });
-  }
-
   /* ================= surah wheel ================= */
   function surahCounts() {
     var mk = new Array(115).fill(0), md = new Array(115).fill(0);
@@ -582,13 +548,13 @@
     var kp = st ? '<div class="kpis"><div><b class="num">' + fmtNum(st.n) + '</b><span>prayers this year</span></div><div><b class="num">' + Math.round(st.t / 3600) + '</b><span>hours of recitation</span></div><div><b>' + esc(st.last ? fmtDate(st.last.d, { wd: false }) : '—') + '</b><span>latest recording</span></div></div>' : (i.now && !S.loaded ? '<p class="src">Loading this year’s recordings…</p>' : '');
     var ph = !!store('ph:' + id);
     $('#sheetIn').innerHTML = '<div class="sheet-close"><button class="icon-btn" data-act="sheet-close" aria-label="Close">' + icon('x') + '</button></div>' +
-      '<div class="prof-hero"><div class="frame">' + portrait(id) + RIM + '</div><div><span class="tag ' + i.c + '">' + C[i.c].m + '</span><h3 id="sheetH">Sheikh ' + esc(i.en) + '</h3><span class="nk" lang="ar">' + esc(i.ar) + '</span><div class="role">' + esc(role) + '</div></div></div>' +
+      '<div class="prof-hero"><div class="frame">' + archPhoto(id) + RIM + '</div><div><span class="tag ' + i.c + '">' + C[i.c].m + '</span><h3 id="sheetH">Sheikh ' + esc(i.en) + '</h3><span class="nk" lang="ar">' + esc(i.ar) + '</span><div class="role">' + esc(role) + '</div></div></div>' +
       '<p class="prof-line">' + esc(i.line) + '</p>' + src + kp +
       (topS.length ? '<div class="sh">Most recited this year</div><div class="chips">' + topS.map(function (n) { return '<button class="chip" data-libimsurah="' + id + ':' + n + '">' + esc(sName(+n)) + ' <span class="n">' + sc[n] + '</span></button>'; }).join('') + '</div>' : '') +
       (recs.length ? '<div class="sh">Latest recordings</div><div class="rows">' + recs.slice(0, 6).map(function (r) { return rowHtml(r, 'imam'); }).join('') + '</div>' : '') +
       '<div class="prof-actions">' + (recs.length ? '<button class="btn gold sm" data-libimam="' + id + '">All ' + fmtNum(recs.length) + ' recordings ' + icon('arrow') + '</button>' : '') +
       (labUrl(i) ? '<a class="btn ghost sm" href="' + esc(labUrl(i)) + '" target="_blank" rel="noopener">On haramain.info ' + icon('ext') + '</a>' : '') +
-      (official(id) ? '' : '<button class="btn ghost sm" data-ph="' + id + '">' + icon('camera') + (ph ? 'Change portrait' : 'Preview a portrait') + '</button>' + (ph ? '<button class="btn ghost sm" data-phx="' + id + '">Remove portrait</button>' : '')) + '</div>';
+      (axFor(id) ? '<a class="btn ghost sm" href="#album-' + axFor(id) + '">' + icon('queue') + 'Complete Quran in the archive</a>' : '') + '</div>';
     showSheet(true);
     markPlaying();
   }
@@ -651,6 +617,7 @@
     S.queue = q.slice(0, 200); load(0, true);
   }
   function ctxList(ctx, r) {
+    if (ctx === 'ax') return [];
     if (ctx === 'week') { var w = []; weekDays().forEach(function (d) { d.recs.slice().reverse().forEach(function (x) { w.push(x); }); }); return w; }
     if (ctx === 'lib' || ctx === 'flat') return S.libRes || [];
     if (ctx === 'imam') return S.all.filter(function (x) { return r.im.some(function (i) { return x.im.indexOf(i) >= 0; }); });
@@ -679,7 +646,8 @@
   function mediaSession(c) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: recTitle(c.r) + ' · ' + C[c.r.c].m, artist: 'Sheikh ' + imName(c.p.im || c.r.im[0]), album: 'Haramain Info · ' + fmtDate(c.r.d, { y: true }), artwork: [{ src: artwork(c), sizes: '512x512', type: 'image/png' }] });
+      navigator.mediaSession.metadata = c.r.ax ? new MediaMetadata({ title: axTrack(c.p), artist: axWho(c.r.ax, c.p), album: axTitle(c.r.ax) + ' · Haramain Info', artwork: [{ src: artwork(c), sizes: '512x512', type: 'image/png' }] })
+        : new MediaMetadata({ title: recTitle(c.r) + ' · ' + C[c.r.c].m, artist: 'Sheikh ' + imName(c.p.im || c.r.im[0]), album: 'Haramain Info · ' + fmtDate(c.r.d, { y: true }), artwork: [{ src: artwork(c), sizes: '512x512', type: 'image/png' }] });
       var ms = navigator.mediaSession;
       ms.setActionHandler('play', function () { audio.play(); });
       ms.setActionHandler('pause', function () { audio.pause(); });
@@ -693,14 +661,15 @@
   function artwork(c) {
     var imId = c.p.im || c.r.im[0], key = c.r.c + imId;
     if (ART_CACHE[key]) return ART_CACHE[key];
-    var cv = document.createElement('canvas'); cv.width = cv.height = 512; var x = cv.getContext('2d');
+    var cv = document.createElement('canvas'); cv.width = cv.height = 512; var x = cv.getContext('2d'); if (c.r.ax && !IM[imId]) key = 'ax' + c.r.ax.id;
+    if (ART_CACHE[key]) return ART_CACHE[key];
     var g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, c.r.c === 'mk' ? '#14214a' : '#0e3524'); g.addColorStop(1, c.r.c === 'mk' ? '#050914' : '#03100a');
     x.fillStyle = g; x.fillRect(0, 0, 512, 512);
     x.strokeStyle = '#e3b65a'; x.lineWidth = 3; x.beginPath();
     var L = 136, T = 66, W = 240, H = 380; x.moveTo(L, T + H); x.lineTo(L, T + H * .46); x.bezierCurveTo(L, T + H * .25, L + W * .2, T + H * .1, L + W / 2, T); x.bezierCurveTo(L + W * .8, T + H * .1, L + W, T + H * .25, L + W, T + H * .46); x.lineTo(L + W, T + H); x.stroke();
     x.fillStyle = '#f3d08a'; x.textAlign = 'center'; x.font = '700 40px Alexandria, "Noto Naskh Arabic", sans-serif';
     try { x.direction = 'rtl'; } catch (e) { }
-    x.fillText((IM[imId] || {}).arS || '', 256, 330);
+    x.fillText((IM[imId] || {}).arS || (c.r.ax ? axAr(c.r.ax) : ''), 256, 330);
     x.direction = 'ltr'; x.fillStyle = 'rgba(244,239,230,.75)'; x.font = '800 26px "Host Grotesk", sans-serif'; x.fillText('Haramain Info', 256, 486);
     return (ART_CACHE[key] = cv.toDataURL('image/png'));
   }
@@ -714,10 +683,11 @@
     $$('[data-act=toggle]').forEach(function (b) { b.innerHTML = icon(playing ? 'pause' : 'play', 'f'); b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); });
     drawWave();
     if (!full) return;
+    if (r.ax) { axPlayerUI(r, p); return; }
     $('#miniArt').innerHTML = portrait(imId);
     $('#miniT').textContent = recTitle(r) + ' · ' + C[r.c].en;
     $('#miniS').textContent = 'Sheikh ' + imName(imId) + (p.l ? ' · ' + p.l : '');
-    $('#npArt').innerHTML = '<div class="frame" style="position:absolute;inset:0">' + portrait(imId) + RIM + '</div>';
+    $('#npArt').innerHTML = '<div class="frame" style="position:absolute;inset:0">' + archPhoto(imId) + RIM + '</div>';
     $('#npT').textContent = recTitle(r);
     $('#npWho').innerHTML = 'Sheikh ' + esc(imName(imId)) + (p.l ? ' · ' + esc(p.l) : '') + '<span class="nk" lang="ar">' + esc((IM[imId] || {}).ar || '') + '</span>';
     $('#npWhen').textContent = C[r.c].m + ' · ' + fmtDate(r.d, { full: true, y: true }) + (r.n ? ', evening · Night ' + r.n + ' of Ramadan ' + r.h[2] : ' · ' + fmtH(r.h));
@@ -739,14 +709,15 @@
     var q = $('#npQueue');
     q.innerHTML = '<div class="sh" style="margin:6px 0 6px">Up next</div>' + S.queue.slice(S.qi, S.qi + 24).map(function (it, k) {
       var r = rec(it.id), p = r.parts[it.pi];
-      return '<button class="q' + (k === 0 ? ' cur' : '') + '" data-qi="' + (S.qi + k) + '"><span class="qa">' + (k === 0 ? icon('eqi') : k) + '</span><span><b>' + esc(recTitle(r) + ' · ' + C[r.c].en) + '</b><br><span>' + esc(imName(p.im || r.im[0]) + ' · ' + fmtDate(r.d)) + '</span></span><span class="num">' + fmtT(p.pt || p.t) + '</span></button>';
+      var l1 = r.ax ? axTrack(p) : recTitle(r) + ' · ' + C[r.c].en, l2 = r.ax ? axTitle(r.ax) + ' · ' + C[r.c].en : imName(p.im || r.im[0]) + ' · ' + fmtDate(r.d);
+      return '<button class="q' + (k === 0 ? ' cur' : '') + '" data-qi="' + (S.qi + k) + '"><span class="qa">' + (k === 0 ? icon('eqi') : k) + '</span><span><b>' + esc(l1) + '</b><br><span>' + esc(l2) + '</span></span><span class="num">' + fmtT(p.pt || p.t) + '</span></button>';
     }).join('');
   }
   function markPlaying() {
     var c = cur(), id = c && c.r.id, pi = c && c.pi;
     $$('[data-play]').forEach(function (b) {
       var on = b.dataset.play === id && (b.dataset.pi === undefined || b.dataset.pi === '' || +b.dataset.pi === pi);
-      var host = b.closest('.slot,.rowx,.part') || b;
+      var host = b.closest('.slot,.rowx,.part,.axt') || b;
       host.classList.toggle('playing', !!on);
     });
   }
@@ -823,6 +794,7 @@
   function posterUrl(r, hd) {
     if (r.v) return VID + r.yt + (hd && r.v[2] ? '-hd' : '') + '.jpg';
     if (REMOTE_OK && r.yt) return 'https://i.ytimg.com/vi/' + r.yt + (hd ? '/maxresdefault.jpg' : '/mqdefault.jpg');
+    if (r.yt && !r.v) return 'https://i.ytimg.com/vi/' + r.yt + '/mqdefault.jpg';
     return '';
   }
   function spriteUrl(r) { return r.v && r.v[1] ? VID + r.yt + '-sb.jpg' : ''; }
@@ -837,21 +809,27 @@
   function embedUrl(r, t) { return 'https://www.youtube-nocookie.com/embed/' + r.yt + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' + (t ? '&start=' + Math.floor(t) : '') + '&origin=' + encodeURIComponent(location.origin); }
   function firstIm(r) { return (r.parts[0] && r.parts[0].im) || r.im[0]; }
   function vidList(c) {
-    var out = [], seen = {};
-    (BOOT.vids || []).forEach(function (id) { var r = rec(id); if (r && r.v && r.c === c && !seen[id]) { seen[id] = 1; out.push(r); } });
+    var out = [], seen = {}, wk = wkRange();
+    function add(r) { if (!r || !r.yt || r.c !== c || seen[r.yt] || !(r.v || REMOTE_OK)) return; seen[r.yt] = 1; out.push(r); }
+    var fresh = LIVE.list.filter(function (r) { return r.c === c; });
+    S.all.forEach(function (r) { if (r.yt && r.c === c && r.d >= wk[0]) fresh.push(r); });
+    fresh.sort(function (a, b) { if (a.d !== b.d) return a.d < b.d ? 1 : -1; if (a.pub && b.pub) return a.pub < b.pub ? 1 : -1; return (PORDER[b.p] || 0) - (PORDER[a.p] || 0); });
+    fresh.forEach(add);
+    (BOOT.vids || []).forEach(function (id) { add(rec(id)); });
     return out;
   }
+  function whoOf(r) { var n = imName(firstIm(r)); return n ? 'Sheikh ' + n : r.who ? 'Sheikh ' + r.who : C[r.c].m; }
   function vcHtml(r) {
-    var imId = firstIm(r), wk = BOOT.week || ['', ''], old = r.d < wk[0];
+    var imId = firstIm(r), wk = wkRange(), old = r.d < wk[0];
     return '<button class="vc" role="listitem" data-vsel="' + r.id + '" aria-label="' + esc(recTitle(r) + ', ' + C[r.c].en + ', ' + fmtDate(r.d, { full: true, y: true }) + ', Sheikh ' + imName(imId) + ', video ' + fmtT(vidDur(r))) + '">' +
-      '<span class="th" style="background-image:url(' + esc(posterUrl(r)) + ')"' + (spriteUrl(r) ? ' data-sb="' + spriteUrl(r) + '"' : '') + '><span class="sp"></span><span class="bar"></span><span class="dur">' + fmtT(vidDur(r)) + '</span></span>' +
-      '<span class="tx"><b>' + esc(recTitle(r)) + ' · ' + esc(fmtDate(r.d, { wd: !old, y: old })) + '</b><span class="im">Sheikh ' + esc(imName(imId)) + '</span><span>' + esc(surahText(r, true) || C[r.c].m) + '</span></span></button>';
+      '<span class="th" style="background-image:url(' + esc(posterUrl(r)) + ')"' + (spriteUrl(r) ? ' data-sb="' + spriteUrl(r) + '"' : '') + '><span class="sp"></span><span class="bar"></span>' + (vidDur(r) ? '<span class="dur">' + fmtT(vidDur(r)) + '</span>' : (r === LIVE.list[0] ? '<span class="dur new">New</span>' : '')) + '</span>' +
+      '<span class="tx"><b>' + esc(recTitle(r)) + ' · ' + esc(fmtDate(r.d, { wd: !old, y: old })) + '</b><span class="im">' + esc(whoOf(r)) + '</span><span>' + esc(surahText(r, true) || C[r.c].m) + '</span></span></button>';
   }
   function renderWatch() {
     var list = vidList(S.city), host = $('#reel'), scr = $('#screen');
     if (!host) return;
     if (!list.length) { scr.innerHTML = ''; host.innerHTML = ''; return; }
-    var wk = BOOT.week || ['', ''];
+    var wk = wkRange();
     var recent = list.filter(function (r) { return r.d >= wk[0]; }), older = list.filter(function (r) { return r.d < wk[0]; });
     host.innerHTML = (recent.length ? '<div class="reel-h">This week</div>' + recent.map(vcHtml).join('') : '') + (older.length ? '<div class="reel-h">Nights and days to return to</div>' + older.map(vcHtml).join('') : '');
     var sel = W.sel && rec(W.sel) && rec(W.sel).c === S.city && rec(W.sel).v ? rec(W.sel) : list[0];
@@ -861,10 +839,10 @@
     if (!r) return;
     W.sel = r.id;
     var el = $('#screen'), imId = firstIm(r), sb = spriteUrl(r), isLatest = vidList(r.c)[0] === r;
-    el.innerHTML = '<img class="poster" src="' + esc(posterUrl(r, true)) + '" alt="" decoding="async">' +
+    el.innerHTML = '<img class="poster" src="' + esc(posterUrl(r, true)) + '" alt="" decoding="async" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}">' +
       '<div class="scr-info"><div class="k"><span class="tag ' + r.c + '">' + (isLatest ? 'Latest' : esc(C[r.c].en)) + '</span>' + esc(fmtDate(r.d, { full: true, y: true })) + (r.h ? ' · ' + esc(fmtH(r.h)) : '') + '</div><div class="t">' + esc(recTitle(r)) + ' <span class="at">at ' + esc(C[r.c].m) + '</span></div>' +
-      '<div class="scr-who">' + avatar(imId) + '<span>Sheikh ' + esc(imName(imId)) + '</span></div><div class="s">' + esc(surahText(r, true)) + '</div></div>' +
-      '<button class="scr-play" data-watch="' + r.id + '" aria-label="' + esc('Watch ' + recTitle(r) + ', ' + C[r.c].en + ', ' + fmtDate(r.d, { full: true })) + '"><span class="c">' + icon('play', 'f') + '</span><span><b>Watch</b><small class="num">' + fmtT(vidDur(r)) + '</small></span></button>' +
+      '<div class="scr-who">' + avatar(imId) + '<span>' + esc(whoOf(r)) + '</span></div><div class="s">' + esc(surahText(r, true)) + '</div></div>' +
+      '<button class="scr-play" data-watch="' + r.id + '" aria-label="' + esc('Watch ' + recTitle(r) + ', ' + C[r.c].en + ', ' + fmtDate(r.d, { full: true })) + '"><span class="c">' + icon('play', 'f') + '</span><span><b>Watch</b>' + (vidDur(r) ? '<small class="num">' + fmtT(vidDur(r)) + '</small>' : '') + '</span></button>' +
       (sb ? '<div class="peek" aria-hidden="true" style="background-image:url(' + sb + ')"><b>0:00</b></div><div class="scrub" aria-hidden="true"><i></i></div><span class="hint" aria-hidden="true">Move across to look through the prayer</span>' : '');
     el.dataset.id = r.id;
     el.classList.remove('scrubbing');
@@ -952,8 +930,8 @@
     }).join('') + '</div>' : '';
     var chips = (r.s || []).length ? surahText(r).split(', ').slice(0, 8).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') : (r.st ? '<span class="chip">' + esc(r.st) + '</span>' : '');
     $('#tvInfo').innerHTML = '<span class="tag ' + r.c + '">' + esc(C[r.c].m) + '</span><h3>' + esc(recTitle(r)) + '</h3>' +
-      '<div class="who">' + avatar(imId) + '<span><b>Sheikh ' + esc(imName(imId)) + '</b><span class="nk" lang="ar">' + esc((IM[imId] || {}).ar || '') + '</span></span></div>' +
-      '<div class="when">' + esc(fmtDate(r.d, { full: true, y: true })) + (r.n ? ' · Night ' + r.n + ' of Ramadan ' + r.h[2] : (r.h ? ' · ' + esc(fmtH(r.h)) : '')) + ' · <span class="num">' + fmtT(dur) + '</span></div>' +
+      '<div class="who">' + avatar(imId) + '<span><b>' + esc(whoOf(r)) + '</b><span class="nk" lang="ar">' + esc((IM[imId] || {}).ar || '') + '</span></span></div>' +
+      '<div class="when">' + esc(fmtDate(r.d, { full: true, y: true })) + (r.n ? ' · Night ' + r.n + ' of Ramadan ' + r.h[2] : (r.h ? ' · ' + esc(fmtH(r.h)) : '')) + (dur ? ' · <span class="num">' + fmtT(dur) + '</span>' : '') + '</div>' +
       '<div class="np-sur">' + chips + '</div>';
     var pis = playable(r);
     $('#tvActs').innerHTML = (pis.length ? '<button class="btn gold sm" data-tvlisten="' + r.id + '">' + icon('ears') + (REMOTE_OK ? 'Listen instead' : 'Listen to the preview') + '</button>' : '') +
@@ -1103,6 +1081,7 @@
     if (/^#watch-/.test(h)) { var wr = rec(h.slice(7)); if (wr && wr.yt) { openWatch(wr.id); showNP(false); showSheet(false); } else { try { history.replaceState(null, '', '#watch'); } catch (e) { } showTV(false); } updateTabs(); return; }
     showTV(false);
     if (h === '#library') { showLib(true); showSheet(false); showNP(false); }
+    else if (/^#album-/.test(h)) { openAlbum(h.slice(7)); showNP(false); }
     else if (/^#imam-/.test(h)) { if (IM[h.slice(6)]) openImam(h.slice(6)); showNP(false); }
     else if (h === '#now') { if (cur()) showNP(true); else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } } }
     else if (/^#rec-/.test(h)) { var r = rec(h.slice(5)); if (r) { if (!cur() || cur().r.id !== r.id) { var pis = playable(r); if (pis.length) { S.queue = pis.map(function (i) { return { id: r.id, pi: i }; }); load(0, false); } } showNP(!!cur()); } }
@@ -1179,6 +1158,252 @@
     });
   }
 
+  /* ================= the week window ================= */
+  function isoAdd(iso, n) { var d = dt(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function wkRange() {
+    if (S.wk) return S.wk;
+    if (S.loaded && S.all.length) { var top = S.all.reduce(function (m, r) { return r.d > m ? r.d : m; }, ''); return (S.wk = [isoAdd(top, -6), top]); }
+    return BOOT.week || [BOOT.recent[BOOT.recent.length - 1].d, BOOT.recent[0].d];
+  }
+
+  /* ================= new videos from the channel (data/live.json, refreshed by the updater) ================= */
+  function loadLive() {
+    fetch('data/live.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.videos) return;
+      LIVE.raw = j; applyLive(); renderWatch(); liveStamp();
+    }).catch(function () { });
+  }
+  function applyLive() {
+    var j = LIVE.raw; if (!j) return;
+    LIVE.list = [];
+    j.videos.forEach(function (v) {
+      if (v.adhan || !v.yt || !C[v.c] || !P[v.p] || !v.d) return;
+      var r = v.rec && S.byId.get(v.rec);
+      if (r) { if (!r.yt) r.yt = v.yt; }
+      else {
+        r = { id: 'yt-' + v.yt, c: v.c, p: v.p, d: v.d, h: null, im: v.im && IM[v.im] ? [v.im] : [], s: [], parts: [], yt: v.yt, who: v.who };
+        S.byId.set(r.id, r);
+      }
+      r.pub = v.pub; LIVE.list.push(r);
+    });
+  }
+  function liveStamp() {
+    var el = $('#liveAt'); if (!el || !LIVE.raw || !LIVE.raw.updated) return;
+    var t = new Date(LIVE.raw.updated), mins = Math.round((Date.now() - t) / 60000), txt;
+    if (!isFinite(mins)) return;
+    txt = mins < 2 ? 'just now' : mins < 60 ? mins + ' minutes ago' : mins < 1440 ? Math.round(mins / 60) + (Math.round(mins / 60) === 1 ? ' hour ago' : ' hours ago') : fmtDate(t.toISOString().slice(0, 10), { wd: false });
+    el.textContent = 'New prayers appear here automatically. Last checked ' + txt + '.';
+  }
+
+  /* ================= the archive: Taraweeh by year, complete recitations, adhan ================= */
+  var AXK = { taraweeh: 'Taraweeh by year', imam: 'The complete Quran', adhan: 'The adhan' };
+  function axLoad() {
+    if (AX.p) return AX.p;
+    AX.p = fetch('data/archive.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (a) {
+      AX.data = a; AX.recs = [];
+      a.cols = a.cols.filter(function (col) { return col.f.length >= 3; });
+      a.cols.forEach(function (col) {
+        var r = { id: 'ax-' + col.id, c: col.c, p: 'archive', ax: col, d: '', h: null, im: col.im && IM[col.im] ? [col.im] : [], s: [],
+          parts: col.f.map(function (f) { return { u: a.base + col.id + '/' + f[0].split('/').map(encodeURIComponent).join('/'), t: f[2], n: f[1], l: f[1] ? sName(f[1]) : (f[4] || 'Adhan'), who: f[3] || '', im: col.im && IM[col.im] ? col.im : null }; }) };
+        AX.recs.push(r); S.byId.set(r.id, r);
+      });
+      return a;
+    });
+    AX.p.catch(function () { AX.p = null; });
+    return AX.p;
+  }
+  function axName(col) { return col.im && IM[col.im] ? IM[col.im].en : col.nm; }
+  function axTitle(col) { return col.k === 'taraweeh' ? 'Taraweeh ' + col.y + ' AH' : col.k === 'adhan' ? 'The adhan' : 'Sheikh ' + axName(col) + (/new mushaf/i.test(col.t || '') ? ' · second recitation' : ''); }
+  function axSub(col) { return col.k === 'taraweeh' ? C[col.c].m + ' · Ramadan ' + col.g : col.k === 'adhan' ? 'The muadhins of ' + C[col.c].m : 'The complete Quran · ' + C[col.c].m; }
+  function axAr(col) { return col.k === 'taraweeh' ? 'تراويح ' + col.y : col.k === 'adhan' ? 'الأذان' : (IM[col.im] || {}).arS || ''; }
+  function axTrack(p) { return p.n ? p.n + ' · ' + p.l : p.who; }
+  function axWho(col, p) { return col.k === 'imam' ? 'Sheikh ' + axName(col) : col.k === 'adhan' ? p.who : C[col.c].m; }
+  function axArt(r) {
+    var im = r.im[0];
+    if (im) return portrait(im);
+    return '<div class="portrait arch ax-art ' + r.c + '">' + MEDAL + '<div class="nm" lang="ar">' + esc(axAr(r.ax)) + '</div></div>';
+  }
+  function axPlayerUI(r, p) {
+    var col = r.ax, ar = p.n && SURAHS[p.n - 1] ? SURAHS[p.n - 1][0] : '';
+    $('#miniArt').innerHTML = axArt(r);
+    $('#miniT').textContent = axTrack(p) + ' · ' + C[r.c].en;
+    $('#miniS').textContent = axTitle(col);
+    $('#npArt').innerHTML = '<div class="frame" style="position:absolute;inset:0">' + (r.im[0] ? archPhoto(r.im[0]) : axArt(r)) + RIM + '</div>';
+    $('#npT').textContent = p.n ? p.l : p.who;
+    $('#npWho').innerHTML = esc(col.k === 'adhan' ? p.l : axTitle(col)) + (ar ? '<span class="nk" lang="ar">' + esc(ar) + '</span>' : '');
+    $('#npWhen').textContent = axSub(col) + ' · from the archive';
+    $('#npSur').innerHTML = p.n ? '<span class="chip">Surah ' + p.n + ' of 114</span>' : '';
+    $('#npLinks').innerHTML = '<button class="chip" data-album="' + esc(col.id) + '">' + icon('queue') + 'Open the album</button>';
+    $('#npNote').textContent = '';
+    $('#npSpeed').textContent = S.speed + '×';
+    renderQueue(); markPlaying(); S.peaks = null; drawWave();
+  }
+  function axYears() {
+    var by = {};
+    AX.data.cols.forEach(function (c) { if (c.k !== 'taraweeh') return; (by[c.y] = by[c.y] || { y: c.y, g: c.g })[c.c] = c; });
+    return Object.keys(by).sort(function (a, b) { return b - a; }).map(function (k) { return by[k]; });
+  }
+  function axBtn(col, label) {
+    if (!col) return '<span class="axc off"><span>' + label + '</span><small>—</small></span>';
+    var cur0 = cur(), on = cur0 && cur0.r.ax && cur0.r.ax.id === col.id;
+    return '<a class="axc ' + col.c + (on ? ' playing' : '') + '" href="#album-' + esc(col.id) + '" aria-label="' + esc(axTitle(col) + ', ' + C[col.c].m + ', ' + Math.round(col.h) + ' hours') + '"><span>' + label + '</span><small class="num">' + Math.round(col.h) + ' h</small></a>';
+  }
+  function renderArchive() {
+    var host = $('#arBody'); if (!host) return;
+    $$('[data-ax-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.axTab === AX.tab)); });
+    if (!AX.data) {
+      host.innerHTML = '<div class="ax-years">' + Array.apply(null, Array(12)).map(function () { return '<div class="axy sk"><span class="skel" style="width:3ch;height:1.4em"></span><span class="skel" style="width:7ch"></span></div>'; }).join('') + '</div>';
+      axLoad().then(renderArchive, function () { host.innerHTML = '<p class="ax-err">The archive could not load right now. <button class="btn ghost sm" data-act="ax-retry">Try again</button></p>'; });
+      return;
+    }
+    var cols = AX.data.cols, html = '';
+    if (AX.tab === 'taraweeh') {
+      var ys = axYears();
+      html = '<div class="ax-years">' + ys.map(function (y) {
+        return '<div class="axy"><div class="axy-t"><b class="num">' + y.y + '</b><small>Ramadan ' + y.g + '</small></div><div class="axy-b">' + axBtn(y.mk, 'Makkah') + axBtn(y.md, 'Madinah') + '</div></div>';
+      }).join('') + '</div>';
+    } else if (AX.tab === 'imam') {
+      html = ['mk', 'md'].map(function (c) {
+        var list = cols.filter(function (x) { return x.k === 'imam' && x.c === c; }).sort(function (a, b) { return axName(a).localeCompare(axName(b)); });
+        return '<div class="ax-group"><h3 class="ax-gh"><span>' + C[c].m + '</span><span class="nk" lang="ar">' + C[c].mar + '</span></h3><div class="ax-imams">' + list.map(function (col) {
+          var full = col.f.length >= 114;
+          return '<a class="axi" href="#album-' + esc(col.id) + '">' + (col.im && IM[col.im] ? avatar(col.im) : '<span class="av" aria-hidden="true"><span class="ini">' + esc(initials(col.nm)) + '</span></span>') +
+            '<span class="axi-t"><b>' + esc(axName(col)) + (/new mushaf/i.test(col.t || '') ? ' <em>II</em>' : '') + '</b><small>' + (full ? 'All 114 surahs' : col.f.length + ' surahs') + ' · ' + Math.round(col.h) + ' h</small></span>' + icon('arrow') + '</a>';
+        }).join('') + '</div></div>';
+      }).join('');
+    } else {
+      html = '<div class="ax-adhan">' + cols.filter(function (x) { return x.k === 'adhan'; }).map(function (col) {
+        var who = {}; col.f.forEach(function (f) { who[f[3]] = 1; });
+        return '<a class="axa ' + col.c + '" href="#album-' + esc(col.id) + '"><span class="tag ' + col.c + '">' + C[col.c].m + '</span><b lang="ar">الأذان</b><span>' + Object.keys(who).length + ' muadhins · ' + col.f.length + ' recordings</span><span class="go">' + icon('play', 'f') + 'Listen</span></a>';
+      }).join('') + '</div>';
+    }
+    host.innerHTML = html;
+  }
+  function openAlbum(id) {
+    axLoad().then(function () {
+      var r = rec('ax-' + id); if (!r) { toast('That album is not in the archive'); return; }
+      var col = r.ax, cnt = r.parts.length, groups = col.k === 'adhan';
+      var head = '<div class="sheet-close"><button class="icon-btn" data-act="sheet-close" aria-label="Close">' + icon('x') + '</button></div>' +
+        '<div class="prof-hero"><div class="frame">' + (r.im[0] ? archPhoto(r.im[0]) : axArt(r)) + RIM + '</div><div><span class="tag ' + r.c + '">' + C[r.c].m + '</span><h3 id="sheetH">' + esc(axTitle(col)) + '</h3><span class="nk" lang="ar">' + esc(axAr(col)) + '</span><div class="role">' + esc(axSub(col)) + '</div></div></div>' +
+        '<div class="kpis"><div><b class="num">' + cnt + '</b><span>' + (groups ? 'recordings' : 'surahs') + '</span></div><div><b class="num">' + Math.round(col.h) + '</b><span>hours</span></div><div><b>' + (col.k === 'taraweeh' ? col.g : col.k === 'imam' ? 'Hafs' : 'Both') + '</b><span>' + (col.k === 'taraweeh' ? 'Gregorian year' : col.k === 'imam' ? 'riwayah' : 'adhan and iqamah') + '</span></div></div>' +
+        '<div class="prof-actions"><button class="btn gold sm" data-play="' + r.id + '" data-pi="0" data-ctx="ax">' + icon('play', 'f') + 'Play from the start</button>' +
+        (cnt > 10 ? '<label class="ax-find">' + icon('search') + '<input id="axQ" type="search" placeholder="' + (groups ? 'Find a muadhin' : 'Find a surah') + '" autocomplete="off" aria-label="Filter this album"></label>' : '') + '</div>';
+      var last = '', rows = r.parts.map(function (p, i) {
+        var s = p.n ? SURAHS[p.n - 1] : null, gh = '';
+        if (groups && p.who !== last) { last = p.who; gh = '<div class="sh ax-sh">' + esc(p.who) + '</div>'; }
+        var key = norm(groups ? p.who + ' ' + p.l : p.n + ' ' + (s ? s[1] + ' ' + s[2] + ' ' + s[0] : ''));
+        return gh + '<button class="axt" data-play="' + r.id + '" data-pi="' + i + '" data-ctx="ax" data-k="' + esc(key) + '"><span class="ax-n num">' + (p.n || (i + 1)) + '</span><span class="ax-l"><b>' + esc(groups ? p.l : p.l) + '</b>' + (s ? '<small>' + esc(s[2]) + '</small>' : groups ? '<small>' + esc(p.who) + '</small>' : '') + '</span>' + (s ? '<span class="nk" lang="ar">' + esc(s[0]) + '</span>' : '') + '<span class="num ax-d">' + fmtT(p.t) + '</span></button>';
+      }).join('');
+      $('#sheetIn').innerHTML = head + '<div class="ax-list" id="axList">' + rows + '</div>';
+      var q = $('#axQ');
+      if (q) q.addEventListener('input', function () { var v = norm(q.value); $$('#axList .axt').forEach(function (b) { b.hidden = !!v && b.dataset.k.indexOf(v) < 0; }); $$('#axList .ax-sh').forEach(function (h) { var n = h.nextElementSibling, any = false; while (n && !n.classList.contains('ax-sh')) { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; }); });
+      showSheet(true); markPlaying();
+    }, function () { toast('The archive could not load right now'); });
+  }
+
+  /* ================= imams: a spring-driven coverflow ================= */
+  var ARC = { pos: 0, target: 0, vel: 0, raf: 0, last: 0, w: 280, cur: -1, cards: [], drag: null };
+  function arcSpacing() { return ARC.w * (window.innerWidth < 700 ? .64 : .8); }
+  function arcSet() {
+    var keep = ARC.g === S.imGroup && ARC.cards.length === $$('#track .card').length;
+    ARC.cards = $$('#track .card'); ARC.g = S.imGroup; ARC.cur = -1;
+    if (!keep) { ARC.pos = ARC.target = 0; ARC.vel = 0; }
+    arcMeasure(); arcPaint();
+  }
+  function arcMeasure() { var c = ARC.cards[0]; ARC.w = c ? c.offsetWidth : 280; }
+  function arcGo(i) { var n = ARC.cards.length; if (!n) return; ARC.target = clamp(Math.round(i), 0, n - 1); if (RM) { ARC.pos = ARC.target; ARC.vel = 0; arcPaint(); return; } arcKick(); }
+  function arcKick() { if (!ARC.raf) { ARC.last = performance.now(); ARC.raf = requestAnimationFrame(arcTick); } }
+  function arcTick(now) {
+    var dt = Math.min(.05, Math.max(0, (now - ARC.last) / 1000)); ARC.last = now;
+    if (!ARC.drag) {
+      var k = 120, d = 2 * Math.sqrt(k) * .92, a = (ARC.target - ARC.pos) * k - ARC.vel * d;
+      ARC.vel += a * dt; ARC.pos += ARC.vel * dt;
+      if (Math.abs(ARC.target - ARC.pos) < .0008 && Math.abs(ARC.vel) < .004) { ARC.pos = ARC.target; ARC.vel = 0; }
+    }
+    arcPaint();
+    ARC.raf = (ARC.drag || ARC.pos !== ARC.target) ? requestAnimationFrame(arcTick) : 0;
+  }
+  function arcPaint() {
+    var cards = ARC.cards, sp = arcSpacing();
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i], o = i - ARC.pos, a = Math.abs(o);
+      if (a > 4.6) { if (c._v !== 0) { c.style.visibility = 'hidden'; c._v = 0; } continue; }
+      if (c._v !== 1) { c.style.visibility = ''; c._v = 1; }
+      var x = (o < 0 ? -1 : 1) * (a < 1 ? a * sp : sp + (a - 1) * sp * .58);
+      var sc = 1 - Math.min(a, 4) * .075, ry = clamp(-o * 24, -40, 40);
+      c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (a * 10).toFixed(1) + 'px,0) perspective(1100px) rotateY(' + ry.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+      c.style.opacity = (a < 1 ? 1 : Math.max(0, 1 - (a - 1) * .26)).toFixed(3);
+      c.style.zIndex = String(100 - Math.round(a * 10));
+    }
+    var k = clamp(Math.round(ARC.pos), 0, cards.length - 1);
+    if (k !== ARC.cur) {
+      ARC.cur = k;
+      cards.forEach(function (c, i) { c.classList.toggle('on', i === k); var h = $('.card-hit', c); if (h) h.tabIndex = i === k ? 0 : -1; });
+      var n = $('#arcCount'); if (n) n.textContent = (k + 1) + ' / ' + cards.length;
+      var pv = $('#arcPrev'), nx = $('#arcNext'); if (pv) pv.disabled = k === 0; if (nx) nx.disabled = k === cards.length - 1;
+    }
+  }
+  function bindArcade() {
+    var tr = $('#track');
+    window.addEventListener('resize', function () { arcMeasure(); arcPaint(); }, { passive: true });
+    $('#arcPrev').onclick = function () { arcGo(ARC.target - 1); };
+    $('#arcNext').onclick = function () { arcGo(ARC.target + 1); };
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { arcGo(ARC.target + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { arcGo(ARC.target - 1); e.preventDefault(); }
+      else if (e.key === 'Home') { arcGo(0); e.preventDefault(); } else if (e.key === 'End') { arcGo(ARC.cards.length - 1); e.preventDefault(); }
+    });
+    tr.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      ARC.drag = { x: e.clientX, y: e.clientY, p: ARC.pos, lx: e.clientX, lt: performance.now(), v: 0, moved: false, id: e.pointerId };
+    });
+    window.addEventListener('pointermove', function (e) {
+      var d = ARC.drag; if (!d) return;
+      var dx = e.clientX - d.x;
+      if (!d.moved) {
+        if (Math.abs(dx) < 7) return;
+        if (Math.abs(e.clientY - d.y) > Math.abs(dx)) { ARC.drag = null; return; }
+        d.moved = true; tr.classList.add('dragging'); try { tr.setPointerCapture(d.id); } catch (x) { }
+        arcKick();
+      }
+      var sp = arcSpacing(), n = ARC.cards.length, p = d.p - dx / sp;
+      if (p < 0) p = p * .35; else if (p > n - 1) p = n - 1 + (p - n + 1) * .35;
+      ARC.pos = p;
+      var now = performance.now(), t = now - d.lt;
+      if (t > 0) { var v = -(e.clientX - d.lx) / sp / t * 1000; d.v = d.v * .3 + v * .7; }
+      d.lx = e.clientX; d.lt = now;
+    });
+    function end() {
+      var d = ARC.drag; if (!d) return; ARC.drag = null; tr.classList.remove('dragging');
+      if (!d.moved) return;
+      if (performance.now() - d.lt > 90) d.v = 0;
+      ARC.vel = clamp(d.v, -14, 14) * .6;
+      arcGo(ARC.pos + clamp(d.v * .16, -2.5, 2.5));
+      tr.addEventListener('click', function k(ev) { ev.stopPropagation(); ev.preventDefault(); tr.removeEventListener('click', k, true); }, true);
+      setTimeout(function () { tr.dispatchEvent(new Event('arcclean')); }, 0);
+    }
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    var wt = 0;
+    tr.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !ARC.cards.length) return;
+      e.preventDefault();
+      ARC.target = clamp(ARC.target + e.deltaX / (arcSpacing() * 1.6), 0, ARC.cards.length - 1); arcKick();
+      clearTimeout(wt); wt = setTimeout(function () { arcGo(ARC.target); }, 110);
+    }, { passive: false });
+    tr.addEventListener('click', function (e) {
+      var c = e.target.closest('.card'); if (!c) return;
+      var i = ARC.cards.indexOf(c);
+      if (i >= 0 && i !== ARC.cur) { e.preventDefault(); e.stopPropagation(); arcGo(i); }
+    }, true);
+    tr.addEventListener('focusin', function (e) { var c = e.target.closest('.card'), i = ARC.cards.indexOf(c); if (i >= 0 && i !== ARC.cur) arcGo(i); });
+  }
+  function axFor(id) { var m = { muaiqly: 'HaramainMaher' }; if (m[id]) return m[id]; var a = AX_IDX[id]; return a || ''; }
+  function archPhoto(id) {
+    var i = IM[id];
+    if (i && i.full) return '<div class="arch-ph"><img src="' + esc(i.full) + '" alt="" loading="lazy" decoding="async"></div><div class="arch-nm" lang="ar">' + esc(i.arS) + '</div>';
+    return portrait(id);
+  }
+
   /* ================= data load ================= */
   function loadAll() {
     fetch('data/recordings.json').then(function (res) {
@@ -1197,7 +1422,7 @@
       return pump();
     }).then(function (txt) {
       var arr = JSON.parse(txt);
-      S.all = arr; indexAll(); S.loaded = true; S._imStats = null; S.libRes = null;
+      S.all = arr; S.wk = null; indexAll(); S.loaded = true; S._imStats = null; S.libRes = null; renderLatest();
       // keep the playing item pointing at the same objects
       renderWheel(); renderColl(); renderArcade(S.imGroup || S.city); renderWeek(); renderWatch();
       if (S.tvOpen && S.tvId) openWatch(S.tvId, true);
@@ -1237,6 +1462,9 @@
       if ((b = t.closest('[data-open-imam]'))) { go('#imam-' + b.dataset.openImam); return; }
       if ((b = t.closest('[data-ph]'))) { pickPhoto(b.dataset.ph); return; }
       if ((b = t.closest('[data-phx]'))) { store('ph:' + b.dataset.phx, null); refreshPortraits(b.dataset.phx); toast('Portrait removed'); return; }
+      if ((b = t.closest('[data-ax-tab]'))) { AX.tab = b.dataset.axTab; renderArchive(); return; }
+      if ((b = t.closest('[data-act=ax-retry]'))) { renderArchive(); return; }
+      if ((b = t.closest('[data-album]'))) { e.preventDefault(); go('#album-' + b.dataset.album); return; }
       if ((b = t.closest('[data-im-tab]'))) { S.imGroupAuto = false; renderArcade(b.dataset.imTab); return; }
       if ((b = t.closest('[data-coll]'))) { openLibrary({ coll: b.dataset.coll }); return; }
       if ((b = t.closest('[data-surah]'))) { openLibrary({ surah: +b.dataset.surah }); return; }
@@ -1363,8 +1591,10 @@
     observeReveals();
     onScroll();
     route();
-    loadAll();
+    loadAll(); loadLive(); setInterval(function () { if (!document.hidden) loadLive(); }, 10 * 60000);
     probeRemote();
+    var axs = $('#archive');
+    if (axs && 'IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); renderArchive(); } }, { rootMargin: '900px 0px' }); io.observe(axs); } else renderArchive();
   }
   start();
 })();

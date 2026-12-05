@@ -5,9 +5,15 @@ ims = json.load(open('/home/claude/tools/imams_site.json'))
 import os
 for i in ims:
     if os.path.exists('/home/claude/site/img/imams/%s.jpg' % i['id']): i['photo'] = 'img/imams/%s.jpg' % i['id']
+    if os.path.exists('/home/claude/site/img/imams/full/%s.jpg' % i['id']): i['full'] = 'img/imams/full/%s.jpg' % i['id']
 print('photos', sum(1 for i in ims if i.get('photo')))
 src = src.replace('/*SURAHS*/[]', json.dumps(sur, ensure_ascii=False, separators=(',', ':')))
 src = src.replace('/*IMAMS*/[]', json.dumps(ims, ensure_ascii=False, separators=(',', ':')))
+ax = json.load(open('/home/claude/site/data/archive.json'))
+idx = {}
+for c in sorted([c for c in ax['cols'] if c['k'] == 'imam' and c.get('im')], key=lambda c: -len(c['f'])):
+    idx.setdefault(c['im'], c['id'])
+src = src.replace('/*AXIDX*/{}', json.dumps(idx))
 assert '/*SURAHS*/' not in src and '/*IMAMS*/' not in src
 open('/home/claude/site/js/app.js', 'w').write(src)
 boot = open('/home/claude/tools/boot_full.json').read().replace('</', '<\\/')
