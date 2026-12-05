@@ -176,8 +176,9 @@
   /* ================= hero ================= */
   function setLive(c) {
     var a = $('#liveLink'); if (!a) return;
-    a.href = c === 'md' ? 'https://www.aloula.sa/live/sunnatvsa' : 'https://www.aloula.sa/live/qurantvsa';
+    a.href = c === 'md' ? 'https://www.youtube.com/watch?v=10aUPlTW8wQ' : 'https://www.youtube.com/watch?v=IsJTAdC3-Jw';
     $('#liveTxt').textContent = 'Watch live from ' + C[c].m;
+    var w = $('#watchLive'); if (w) { w.href = a.href; $('b', w).textContent = C[c].en + ' live'; }
   }
   function latestFor(c) { for (var i = 0; i < S.all.length; i++) { var r = S.all[i]; if (r.c === c && playable(r).length) return r; } return null; }
   function waveBars(pk, n) {
@@ -333,16 +334,6 @@
     eid: '<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#2a1a0a"/><g stroke="#e3b65a" stroke-linecap="round">' + (function () { var s = ''; for (var i = 0; i < 32; i++) { var a = i / 32 * Math.PI * 2, r1 = 18 + (i % 2) * 6, r2 = 46 + (i % 3) * 14; s += '<line x1="' + (66 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (64 + Math.sin(a) * r1).toFixed(1) + '" x2="' + (66 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (64 + Math.sin(a) * r2).toFixed(1) + '" stroke-width="' + (i % 2 ? .7 : 1.3) + '" opacity="' + (i % 2 ? .45 : .85) + '"/>'; } return s; })() + '</g><circle cx="66" cy="64" r="9" fill="#f3d08a"/></svg>',
     istisqa: '<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice"><rect width="300" height="300" fill="#0a1f26"/><g stroke="#9fd3e6" stroke-linecap="round" opacity=".5">' + (function () { var s = ''; for (var i = 0; i < 26; i++) { var x = 14 + (i * 37) % 150, y = 70 + (i * 23) % 70; s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x - 5) + '" y2="' + (y + 20) + '" stroke-width=".9"/>'; } return s; })() + '</g><path d="M30 62a26 26 0 0 1 49-11 20 20 0 0 1 35 11 17 17 0 0 1-3 34H39a17 17 0 0 1-9-34z" fill="#e3b65a" opacity=".9"/></svg>'
   };
-  function renderColl() {
-    var order = ['ramadan', 'khatm', 'jumuah', 'eid', 'istisqa'];
-    $('#coll').innerHTML = order.map(function (k, i) {
-      var c = COLL[k], list = S.loaded ? S.all.filter(c.f) : null;
-      var meta = list ? '<span>' + list.length + ' ' + (list.length === 1 ? 'recording' : 'recordings') + '</span><span>' + fmtLen(list.reduce(function (a, r) { return a + totalT(r); }, 0)) + '</span>' : '<span class="skel"></span>';
-      return '<button class="cc' + (i === 0 ? ' wide' : '') + ' rv" data-coll="' + k + '"><div class="art" aria-hidden="true">' + ART[k] + '</div><span class="big-ar" lang="ar" aria-hidden="true">' + c.ar + '</span><h3>' + esc(c.t) + '</h3><p>' + esc(c.d) + '</p><div class="meta">' + meta + '</div><span class="go" aria-hidden="true">' + icon('arrow') + '</span></button>';
-    }).join('');
-    observeReveals();
-  }
-
   /* ================= stats & teaser ================= */
   function renderStats() {
     var st = BOOT.stats, now = IMAMS.filter(function (i) { return i.now; }).length;
@@ -828,12 +819,28 @@
   function renderWatch() {
     var list = vidList(S.city), host = $('#reel'), scr = $('#screen');
     if (!host) return;
+    W.list = list;
     if (!list.length) { scr.innerHTML = ''; host.innerHTML = ''; return; }
-    var wk = wkRange();
-    var recent = list.filter(function (r) { return r.d >= wk[0]; }), older = list.filter(function (r) { return r.d < wk[0]; });
-    host.innerHTML = (recent.length ? '<div class="reel-h">This week</div>' + recent.map(vcHtml).join('') : '') + (older.length ? '<div class="reel-h">Nights and days to return to</div>' + older.map(vcHtml).join('') : '');
-    var sel = W.sel && rec(W.sel) && rec(W.sel).c === S.city && rec(W.sel).v ? rec(W.sel) : list[0];
+    var cand = W.sel && rec(W.sel), sel = cand && cand.c === S.city && list.indexOf(cand) >= 0 ? cand : list[0];
     setScreen(sel, true);
+    renderVGrid();
+  }
+  function renderReel(sel) {
+    var list = W.list || [], host = $('#reel'); if (!host) return;
+    host.innerHTML = list.filter(function (r) { return r !== sel; }).slice(0, 4).map(vcHtml).join('');
+    var n = $('#reelN'); if (n) n.textContent = list.length + ' videos';
+  }
+  function renderVGrid() {
+    var g = $('#vgrid'), w = $('#vgridWrap'); if (!g || w.hidden) return;
+    var l = W.list || []; W.vn = W.vn || 12;
+    g.innerHTML = l.slice(0, W.vn).map(vcHtml).join('');
+    $('#vgMore').hidden = W.vn >= l.length;
+    $$('#vgrid .vc').forEach(function (b) { b.classList.toggle('sel', b.dataset.vsel === W.sel); });
+  }
+  function toggleVGrid() {
+    var w = $('#vgridWrap'), b = $('[data-act=vmore]'), on = w.hidden;
+    w.hidden = !on; b.setAttribute('aria-expanded', String(on)); $('span', b).textContent = on ? 'Hide the list' : 'All videos';
+    if (on) { W.vn = 12; renderVGrid(); w.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }
   }
   function setScreen(r, instant) {
     if (!r) return;
@@ -847,7 +854,7 @@
     el.dataset.id = r.id;
     el.classList.remove('scrubbing');
     if (!instant && !RM) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
-    $$('#reel .vc').forEach(function (b) { b.classList.toggle('sel', b.dataset.vsel === r.id); });
+    renderReel(r); $$('#vgrid .vc').forEach(function (b) { b.classList.toggle('sel', b.dataset.vsel === r.id); });
   }
   function bindWatch() {
     var sc = $('#screen'), reel = $('#reel'), drag = null;
@@ -893,7 +900,7 @@
       });
       host.addEventListener('pointerleave', function () { $$('.th.scr', host).forEach(function (x) { x.classList.remove('scr'); }); });
     }
-    thumbScrub(reel); thumbScrub($('#tvMore'));
+    thumbScrub(reel); thumbScrub($('#tvMore')); if ($('#vgrid')) thumbScrub($('#vgrid'));
     window.addEventListener('message', function (e) {
       var o = String(e.origin || '').replace(/^https?:\/\//, '').replace(/^www\./, '');
       if (!/^youtube(-nocookie)?\.com$/.test(o)) return;
@@ -1404,6 +1411,146 @@
     return portrait(id);
   }
 
+  /* ================= this year: the year in one line ================= */
+  function collEvents() {
+    if (!S.loaded || !S.all.length) return null;
+    var e = { from: null, to: null, fri: {}, ram: [], khatm: null, fitr: null, adha: null, rain: null, hm: {} };
+    S.all.forEach(function (r) {
+      if (!e.from || r.d < e.from) e.from = r.d; if (!e.to || r.d > e.to) e.to = r.d;
+      if (r.p === 'jumuah') e.fri[r.d] = 1;
+      if (r.p === 'taraweeh' && r.h && r.h[2] === 1447 && r.n) e.ram[r.n] = e.ram[r.n] && e.ram[r.n] < r.d ? e.ram[r.n] : r.d;
+      if (COLL.khatm.f(r) && (!e.khatm || r.d < e.khatm)) e.khatm = r.d;
+      if (r.p === 'eid' && r.h) { if (r.h[1] === 10) e.fitr = r.d; if (r.h[1] === 12) e.adha = r.d; }
+      if (r.p === 'istisqa') e.rain = r.d;
+      if (r.h) { var k = r.h[2] * 100 + r.h[1]; if (!e.hm[k] || r.d < e.hm[k]) e.hm[k] = r.d; }
+    });
+    var nights = e.ram.filter(Boolean).sort(); e.ramFrom = nights[0]; e.ramTo = nights[nights.length - 1]; e.nights = nights.length;
+    return e;
+  }
+  function dayN(iso) { return dt(iso).getTime() / 864e5; }
+  function ribbon(e) {
+    var W = 1200, P = 28, H = 210, BY = 138;
+    if (!e) return '<svg class="yr-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><line x1="' + P + '" x2="' + (W - P) + '" y1="' + BY + '" y2="' + BY + '" class="yr-base"/></svg>';
+    var a = dayN(e.from), b = dayN(e.to), X = function (iso) { return (P + (dayN(iso) - a) / (b - a) * (W - 2 * P)).toFixed(1); };
+    var s = '<svg class="yr-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The year from ' + esc(fmtDate(e.from, { wd: false, y: true })) + ' to ' + esc(fmtDate(e.to, { wd: false, y: true })) + '">';
+    // hijri months
+    var hk = Object.keys(e.hm).sort();
+    hk.forEach(function (k, i) {
+      var x0 = +X(e.hm[k]), x1 = i < hk.length - 1 ? +X(e.hm[hk[i + 1]]) : W - P, m = k % 100;
+      if (x1 - x0 < 40 || (i === hk.length - 1 && x1 - x0 < 120)) return;
+      s += '<line class="yr-mt" x1="' + x0 + '" x2="' + x0 + '" y1="' + (BY + 14) + '" y2="' + (BY + 30) + '"/><text class="yr-hm" x="' + (x0 + 6) + '" y="' + (BY + 27) + '">' + esc(HM[m - 1]) + '</text>';
+    });
+    // gregorian months
+    var d = dt(e.from); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+    while (d.toISOString().slice(0, 10) <= e.to) {
+      var iso = d.toISOString().slice(0, 10), x = X(iso);
+      s += '<text class="yr-gm" x="' + x + '" y="' + (BY + 52) + '" text-anchor="middle">' + MON[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? ' ' + d.getUTCFullYear() : '') + '</text>';
+      d.setUTCMonth(d.getUTCMonth() + 1);
+    }
+    s += '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + BY + '" y2="' + BY + '" class="yr-base"/>';
+    // ramadan band
+    if (e.ramFrom) {
+      var r0 = +X(e.ramFrom), r1 = +X(e.ramTo) + 3;
+      s += '<g class="yr-ram" data-coll="ramadan" tabindex="0" role="button" aria-label="Ramadan 1447, ' + e.nights + ' nights"><rect x="' + (r0 - 4) + '" y="' + (BY - 34) + '" width="' + (r1 - r0 + 8) + '" height="44" rx="10"/>';
+      e.ram.forEach(function (iso, n) { if (!iso) return; var cx = X(iso); s += '<circle cx="' + cx + '" cy="' + (BY - 12) + '" r="' + (n === 27 ? 3.4 : 1.9) + '"' + (n === 27 ? ' class="q"' : '') + '/>'; });
+      s += '<text x="' + ((r0 + r1) / 2).toFixed(1) + '" y="' + (BY - 44) + '" text-anchor="middle" class="yr-lab">Ramadan</text></g>';
+    }
+    // fridays
+    Object.keys(e.fri).forEach(function (iso) { s += '<line class="yr-fri" x1="' + X(iso) + '" x2="' + X(iso) + '" y1="' + (BY - 6) + '" y2="' + (BY + 6) + '"/>'; });
+    function pin(iso, k, en, ar, anchor, row) {
+      if (!iso) return '';
+      var x = +X(iso), ty = row ? 34 : 62, dx = anchor === 'end' ? -8 : anchor === 'start' ? 8 : 0;
+      return '<g class="yr-pin" data-coll="' + k + '" tabindex="0" role="button" aria-label="' + esc(en + ', ' + fmtDate(iso, { wd: false, y: true })) + '"><line x1="' + x + '" x2="' + x + '" y1="' + (ty + 8) + '" y2="' + (BY - 4) + '"/><circle cx="' + x + '" cy="' + BY + '" r="5.5"/>' +
+        '<text x="' + (x + dx) + '" y="' + ty + '" text-anchor="' + anchor + '" class="yr-lab">' + esc(en) + '</text><text x="' + (x + dx) + '" y="' + (ty - 18) + '" text-anchor="' + anchor + '" class="yr-ar">' + ar + '</text></g>';
+    }
+    s += pin(e.rain, 'istisqa', 'Prayer for rain', 'الاستسقاء', 'end', 0);
+    s += pin(e.khatm, 'khatm', 'Khatm', 'الختم', 'end', 1);
+    s += pin(e.fitr, 'eid', 'Eid al-Fitr', 'عيد الفطر', 'start', 1);
+    s += pin(e.adha, 'eid', 'Eid al-Adha', 'عيد الأضحى', 'middle', 1);
+    s += '<g class="yr-now"><circle cx="' + (W - P) + '" cy="' + BY + '" r="4"/><text x="' + (W - P) + '" y="' + (BY - 14) + '" text-anchor="end">' + esc(fmtDate(e.to, { wd: false })) + '</text></g>';
+    return s + '</svg>';
+  }
+  function ocViz(k, e) {
+    if (k === 'ramadan') { var s = '<svg viewBox="0 0 150 24" aria-hidden="true">'; for (var i = 0; i < 30; i++) { var x = 3 + (i % 15) * 10, y = i < 15 ? 6 : 18; s += '<circle cx="' + x + '" cy="' + y + '" r="' + (i === 26 ? 3.2 : 2.2) + '"' + (i === 26 ? ' class="q"' : '') + '/>'; } return s + '</svg>'; }
+    if (k === 'jumuah') { var n = e ? Object.keys(e.fri).length : 0, t = '<svg viewBox="0 0 150 24" aria-hidden="true">'; for (var j = 0; j < 52; j++) { t += '<rect x="' + ((j % 26) * 5.8) + '" y="' + (j < 26 ? 2 : 14) + '" width="3.4" height="8" rx="1"' + (j < n ? ' class="on"' : '') + '/>'; } return t + '</svg>'; }
+    if (k === 'khatm') return '<svg viewBox="0 0 150 24" aria-hidden="true"><g fill="none">' + [3, 6, 9, 12, 15, 18, 21].map(function (r, i) { return '<circle cx="12" cy="12" r="' + r * .55 + '" opacity="' + (1 - i * .12) + '"/>'; }).join('') + '</g></svg>';
+    if (k === 'eid') return '<svg viewBox="0 0 150 24" aria-hidden="true"><path d="M14 2a10 10 0 1 0 8 16A8 8 0 1 1 14 2z"/><path d="M44 2a10 10 0 1 0 8 16A8 8 0 1 1 44 2z"/></svg>';
+    return '<svg viewBox="0 0 150 24" aria-hidden="true"><g class="rain">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<line x1="' + (4 + i * 8) + '" y1="' + (2 + (i % 2) * 5) + '" x2="' + (1 + i * 8) + '" y2="' + (14 + (i % 2) * 5) + '"/>'; }).join('') + '</g></svg>';
+  }
+  function renderColl() {
+    var e = collEvents(), order = ['ramadan', 'khatm', 'jumuah', 'eid', 'istisqa'];
+    var when = {
+      ramadan: e && e.ramFrom ? fmtDate(e.ramFrom, { wd: false }) + ' – ' + fmtDate(e.ramTo, { wd: false, y: true }) : '',
+      khatm: e && e.khatm ? 'Night 29 · ' + fmtDate(e.khatm, { wd: false, y: true }) : '',
+      jumuah: e ? Object.keys(e.fri).length + ' Fridays this year' : '',
+      eid: e && e.fitr ? fmtDate(e.fitr, { wd: false }) + (e.adha ? ' and ' + fmtDate(e.adha, { wd: false }) : '') : '',
+      istisqa: e && e.rain ? fmtDate(e.rain, { wd: false, y: true }) : ''
+    };
+    var cards = order.map(function (k) {
+      var c = COLL[k], list = S.loaded ? S.all.filter(c.f) : null;
+      var meta = list ? list.length + ' ' + (list.length === 1 ? 'recording' : 'recordings') + ' · ' + fmtLen(list.reduce(function (a, r) { return a + totalT(r); }, 0)) : '<span class="skel"></span>';
+      return '<button class="oc oc-' + k + '" data-coll="' + k + '"><span class="oc-ar" lang="ar" aria-hidden="true">' + c.ar + '</span><span class="oc-viz">' + ocViz(k, e) + '</span><b>' + esc(c.t) + '</b><span class="oc-w">' + esc(when[k] || '') + '</span><span class="oc-m">' + meta + '</span><span class="oc-go" aria-hidden="true">' + icon('arrow') + '</span></button>';
+    }).join('');
+    $('#coll').innerHTML = '<div class="yr rv"><div class="yr-in">' + ribbon(e) + '</div><div class="yr-key"><span><i class="k-fri"></i>Jumuʿah</span><span><i class="k-ram"></i>Ramadan nights</span><span><i class="k-q"></i>Night 27</span></div></div><div class="oc-grid rv">' + cards + '</div>';
+    observeReveals();
+  }
+
+  /* ================= haramain services: an index with a stage ================= */
+  var SV = [
+    { k: 'Haramain Move', t: 'Private transport', d: 'Airport pickups, trips between Makkah, Madinah and Jeddah, and group travel for Umrah and Hajj.', u: 'https://move.haramain.com', l: 'move.haramain.com', a: 'Book a ride' },
+    { k: 'Haramain Assist', t: 'Electric wheelchairs', d: 'Premium electric wheelchairs delivered to your hotel in Makkah or Madinah.', u: 'https://assist.haramain.com', l: 'assist.haramain.com', a: 'Rent a wheelchair' },
+    { k: 'Umrah Badal', t: 'Umrah on someone’s behalf', d: 'Qualified people perform Umrah for those who cannot travel to perform it themselves.', u: 'https://umrah.haramain.com', l: 'umrah.haramain.com', a: 'Arrange an Umrah' },
+    { k: 'Haramain Gifts', t: 'Give to pilgrims', d: 'Foldable chairs, umbrellas, prayer mats and Qurans, handed out to pilgrims in the Haramain.', u: 'https://haramain.gifts', l: 'haramain.gifts', a: 'Choose a gift' },
+    { k: 'Qurbani', t: 'Zabiha in Makkah', d: 'Hajj, Eid al-Adha, Dum and Sadaqah, arranged online from anywhere, with photos when it is done.', u: 'https://qurbani.haramain.com/products/goat-sheep-and-camel-qurbani-sadaqah-jariyah', l: 'qurbani.haramain.com', a: 'Arrange a Qurbani' },
+    { k: 'The Haramain app', t: 'Your guide in your pocket', d: 'The Haramain app for your journey, and the 3D Umrah guide at guide.haramain.com.', u: 'https://www.haramain.com/app', l: 'haramain.com/app', a: 'Get the app', x: ['3D Umrah guide', 'https://guide.haramain.com/'] }
+  ];
+  var SVART = [
+    '<path d="M60 230h300M90 230c20-40 60-62 120-62s100 22 120 62"/><path d="M118 205l18-34c4-8 12-12 20-12h108c8 0 16 4 20 12l18 34"/><path d="M96 205h228v24H96z"/><circle cx="140" cy="232" r="17"/><circle cx="280" cy="232" r="17"/><path d="M150 186h120"/><path d="M300 80v88M290 168V96h20v72M296 96l4-24 4 24M300 72v-16"/><circle cx="300" cy="104" r="5"/><path d="M40 168h60M330 168h50"/>',
+    '<circle cx="180" cy="210" r="56"/><circle cx="180" cy="210" r="6"/><circle cx="292" cy="250" r="16"/><path d="M180 154V98h70v56M250 154h40l14 80M196 210h96"/><path d="M150 98h100M236 74h24v24"/><path d="M180 98c-14 0-24-10-24-24"/><path d="M124 210h-30M180 266v20"/>',
+    '<path d="M160 120l60-26 60 26v86l-60 26-60-26z"/><path d="M160 120l60 26 60-26M220 146v86"/><path d="M160 150l60 26 60-26" class="belt"/><ellipse cx="220" cy="210" rx="140" ry="40"/><ellipse cx="220" cy="214" rx="176" ry="54" opacity=".55"/><ellipse cx="220" cy="218" rx="210" ry="68" opacity=".3"/>',
+    '<path d="M110 250V130c0-40 30-70 60-80 30 10 60 40 60 80v120z"/><path d="M130 250V140c0-28 20-50 40-58 20 8 40 30 40 58v110"/><path d="M100 250h140"/><path d="M270 110c0-36 30-62 62-62s62 26 62 62z" transform="translate(-30 20)"/><path d="M302 130v110c0 10 8 16 16 16"/>',
+    '<path d="M110 180c-20 0-30-14-30-28s12-26 26-26c4-18 20-28 36-28 14-14 40-14 54 0 18-4 36 6 40 24 18 2 30 16 30 32s-14 26-30 26z"/><path d="M266 150c14-4 30 2 36 16 4 12-2 24-14 28l-22 2"/><circle cx="286" cy="166" r="2.5"/><path d="M120 180v52M150 180v52M206 180v52M236 180v52"/><path d="M60 92a34 34 0 1 0 26 56 28 28 0 1 1-26-56z"/>',
+    '<rect x="150" y="50" width="120" height="216" rx="22"/><path d="M196 66h28"/><path d="M180 200v-50c0-22 14-36 30-44 16 8 30 22 30 44v50z"/><path d="M168 230h84"/><path d="M290 120l40-18 40 18v46l-40 18-40-18z" opacity=".7"/><path d="M290 120l40 18 40-18M330 138v46" opacity=".7"/>'
+  ];
+  var SVS = { i: 0, t: 0, paused: false, seen: false };
+  function renderServices() {
+    var list = $('#svList'), stage = $('#svStage'); if (!list) return;
+    list.innerHTML = SV.map(function (x, i) {
+      return '<button class="sv-i" role="tab" id="svt' + i + '" aria-controls="svPanel" aria-selected="' + (i === SVS.i) + '" data-sv="' + i + '"><span class="n num">' + pad(i + 1) + '</span><span class="tt"><b>' + esc(x.t) + '</b><small>' + esc(x.k) + '</small></span><span class="bar"><i></i></span></button>';
+    }).join('');
+    svShow(SVS.i, true);
+  }
+  function svShow(i, instant) {
+    SVS.i = (i + SV.length) % SV.length; var x = SV[SVS.i], p = $('#svPanel');
+    $$('#svList .sv-i').forEach(function (b, k) { b.setAttribute('aria-selected', String(k === SVS.i)); b.classList.remove('run'); });
+    p.setAttribute('aria-labelledby', 'svt' + SVS.i);
+    p.innerHTML = '<div class="sv-art" aria-hidden="true"><span class="sv-num num">' + pad(SVS.i + 1) + '</span><svg viewBox="0 0 420 300">' + SVART[SVS.i] + '</svg></div>' +
+      '<div class="sv-copy"><span class="sv-k">' + esc(x.k) + '</span><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="sv-acts"><a class="btn gold" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.a) + ' ' + icon('ext') + '</a>' +
+      (x.x ? '<a class="btn ghost" href="' + esc(x.x[1]) + '" target="_blank" rel="noopener">' + esc(x.x[0]) + ' ' + icon('ext') + '</a>' : '<span class="sv-url">' + esc(x.l) + '</span>') + '</div></div>';
+    if (!instant && !RM) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); }
+    svTimer();
+  }
+  function svTimer() {
+    clearTimeout(SVS.t);
+    var b = $$('#svList .sv-i')[SVS.i]; if (!b) return;
+    if (RM || SVS.paused || !SVS.seen) return;
+    void b.offsetWidth; b.classList.add('run');
+    SVS.t = setTimeout(function () { svShow(SVS.i + 1); }, 7000);
+  }
+  function bindServices() {
+    document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('g[data-coll]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLibrary({ coll: g.dataset.coll }); } });
+    var sec = $('#services'), list = $('#svList'); if (!sec) return;
+    renderServices();
+    list.addEventListener('click', function (e) { var b = e.target.closest('[data-sv]'); if (b) { SVS.paused = true; svShow(+b.dataset.sv); } });
+    list.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      e.preventDefault(); SVS.paused = true; svShow(SVS.i + d); $$('#svList .sv-i')[SVS.i].focus();
+    });
+    sec.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { SVS.hover = true; clearTimeout(SVS.t); $$('#svList .sv-i').forEach(function (b) { b.classList.remove('run'); }); } });
+    sec.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { SVS.hover = false; svTimer(); } });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { en.forEach(function (x) { SVS.seen = x.isIntersecting; if (SVS.seen && !SVS.hover) svTimer(); else clearTimeout(SVS.t); }); }, { threshold: .35 }).observe(sec);
+  }
+
   /* ================= data load ================= */
   function loadAll() {
     fetch('data/recordings.json').then(function (res) {
@@ -1462,6 +1609,8 @@
       if ((b = t.closest('[data-open-imam]'))) { go('#imam-' + b.dataset.openImam); return; }
       if ((b = t.closest('[data-ph]'))) { pickPhoto(b.dataset.ph); return; }
       if ((b = t.closest('[data-phx]'))) { store('ph:' + b.dataset.phx, null); refreshPortraits(b.dataset.phx); toast('Portrait removed'); return; }
+      if ((b = t.closest('[data-act=vmore]'))) { toggleVGrid(); return; }
+      if ((b = t.closest('[data-act=vgmore]'))) { W.vn = (W.vn || 12) + 12; renderVGrid(); return; }
       if ((b = t.closest('[data-ax-tab]'))) { AX.tab = b.dataset.axTab; renderArchive(); return; }
       if ((b = t.closest('[data-act=ax-retry]'))) { renderArchive(); return; }
       if ((b = t.closest('[data-album]'))) { e.preventDefault(); go('#album-' + b.dataset.album); return; }
@@ -1584,7 +1733,7 @@
     $$('[data-city-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cityBtn === S.city)); });
     updateModeLabels(); setThemeColor(); followHostTheme();
     renderLatest(); renderWeek(); renderWatch(); renderArcade(S.city); renderColl(); renderStats();
-    bind(); bindArcade(); bindWheel(); bindLibrary(); bindWave(); bindAudio(); bindWatch();
+    bind(); bindArcade(); bindServices(); bindWheel(); bindLibrary(); bindWave(); bindAudio(); bindWatch();
     tickClock(); setInterval(tickClock, 15000);
     if (window.HScene && HScene.init($('#gl'), { city: S.city, still: RM, mode: curMode() })) { sceneCheck(); }
     else { $('#gl').style.display = 'none'; }
