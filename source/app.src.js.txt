@@ -201,7 +201,7 @@
       '<div class="meta"><span class="lab"><span class="tag ' + r.c + '">Latest</span>' + esc(recTitle(r)) + ' · ' + esc(fmtDate(r.d)) + '</span>' +
       '<b>Sheikh ' + esc(imName(id0)) + '</b><span class="sur">' + esc(surahText(r, true)) + '</span></div>' +
       '<div class="row2"><button class="play-lg" data-play="' + r.id + '" data-pi="' + pi + '" aria-label="Play ' + esc(recTitle(r)) + ', ' + esc(imName(id0)) + '">' + icon('play', 'f') + '</button>' +
-      '<div class="mini-wave" aria-hidden="true">' + waveBars(p.pk, 40) + '</div><span class="rd num">' + fmtT(p.t || totalT(r)) + '</span>' +
+      '<div class="mini-wave" aria-hidden="true">' + waveBars(p.pk, 40) + '</div><span class="rd num">' + ((p.t || totalT(r)) ? fmtT(p.t || totalT(r)) : '') + '</span>' +
       '</div>';
   }
   function makkahISO() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
