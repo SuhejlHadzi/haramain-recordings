@@ -14,6 +14,7 @@ idx = {}
 for c in sorted([c for c in ax['cols'] if c['k'] == 'imam' and c.get('im')], key=lambda c: -len(c['f'])):
     idx.setdefault(c['im'], c['id'])
 src = src.replace('/*AXIDX*/{}', json.dumps(idx))
+src = src.replace('/*MUADHINS*/[]', open('/home/claude/drive/muadhins.json').read().replace('\n', ''))
 assert '/*SURAHS*/' not in src and '/*IMAMS*/' not in src
 open('/home/claude/site/js/app.js', 'w').write(src)
 boot = open('/home/claude/tools/boot_full.json').read().replace('</', '<\\/')

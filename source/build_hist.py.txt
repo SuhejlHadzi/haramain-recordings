@@ -1,0 +1,138 @@
+import json, re, sys, hashlib, collections, html
+sys.path.insert(0, '/home/claude/hr-repo/tools')
+import hr_parse as H
+from hijridate import Gregorian
+# former imams
+H.IMAM_PAT[:0] = [('X-taalib', r"aa?le?\s*t[aa]+l[ie]b|saa?lih?\s*(?:aal|al)\s*taa?lib"), ('X-kalbani', r"kalban[iy]")]
+H.IMAM_PAT += [('hameed-ahmad', r"ahm[ae]d\s*taa?lib|ha+mee?d\b"), ('shuraim', r"shu?rai?m|shuraym"), ('ghamdi', r"ghamd[iy]"),
+  ('subayyil-umar', r"umar\s*(?:as\s*)?subb?a?yy?il|omar\s*(?:as\s*)?subb?a?yy?il"), ('subayyil-muhammad', r"subb?a?yy?il"), ('ayyub', r"ayy?o?ub|ayoob"),
+  ('jaber', r"\bjaa?bi?e?r\b"), ('akhdar', r"akhdar"), ('khulayfi', r"khula?yfi"), ('binsaleh', r"abdul\s*aziz\s*bin\s*sa?l[ie]h")]
+LAB = {"Mu'ayqali": 'muaiqly', 'Hudaify': 'hudhaify', 'Qasim': 'qasim', 'Juhany': 'juhany', 'Budair': 'budair', 'Baleela': 'baleelah', 'Ghazzawi': 'ghazzawi',
+  'Sudais': 'sudais', 'Thubaity': 'thubaity', "Bu'ayjaan": 'buayjan', 'Aal Talib': 'X-taalib', 'Ale Sheikh': 'alalsheikh', 'Sheikh Hameed': 'hameed-ahmad',
+  'Sheikh Ahmad Hameed': 'hameed-ahmad', 'Dosary': 'dosari', 'Khalid Al Ghamdi': 'ghamdi', 'Shuraim': 'shuraim', 'Sheikh Humaid': 'binhumaid', 'Muhanna': 'muhanna',
+  'Ahmad al Hudhaify': 'hudhaify-ahmad', 'Quraafi': 'quraafi', 'Barhaji': 'barhaji', 'Shamsaan': 'shamsaan', 'Badr': 'turki', 'Khayyat': 'khayyat-usama',
+  'Maghamsi': 'maghamsi', 'Subbyyil': 'subayyil-muhammad', 'Sheikh Ayub': 'ayyub', 'Sheikh Jaber': 'jaber', 'Kalbani': 'X-kalbani', 'Al Akhdar': 'akhdar'}
+def lab_imams(cats):
+    out = []
+    for c in cats:
+        for k, v in LAB.items():
+            if k in c and v not in out: out.append(v)
+    if 'hudhaify-ahmad' in out and 'hudhaify' in out: out.remove('hudhaify')
+    return out
+# categories
+def cats_of(cs, title):
+    k = set()
+    for c in cs:
+        cl = c.lower()
+        if 'friday khutbah' in cl: k.add('khutbah-friday')
+        elif 'eid khutbah' in cl: k.add('khutbah-eid')
+        elif 'khutbah in english' in cl: k.add('khutbah-en')
+        elif 'azan' in cl:
+            k.add('adhan-' + ('md' if 'madinah' in cl else 'mk' if 'makkah' in cl else 'tahajjud' if 'tahajjud' in cl else 'other'))
+        elif 'amazing' in cl: k.add('aud-amazing')
+        elif 'cd qaulity' in cl: k.add('aud-cd')
+        elif 'emotional' in cl: k.add('aud-emotional')
+        elif 'exclusive' in cl: k.add('aud-exclusive')
+        elif 'live recordings' in cl: k.add('aud-live')
+        elif 'around the world' in cl: k.add('aud-world')
+        elif 'other reciters' in cl or 'post your recitations' in cl or 'arkani' in cl: k.add('reciters')
+        elif 'university' in cl: k.add('uni')
+        elif "imam's visits" in cl: k.add('visits')
+        elif 'hq taraweeh videos' in cl or cl == '9) videos': k.add('videos')
+        elif 'haramain pictures' in cl: k.add('pics-haramain')
+        elif 'imams pictures' in cl: k.add('pics-imams')
+        elif cl == 'hajj': k.add('hajj')
+        elif 'qunoot' in cl: k.add('qunoot')
+        elif 'khatm' in cl: k.add('khatm')
+        elif 'biographies' in cl: k.add('bios')
+        elif 'lunar eclipse' in cl: k.add('eclipse-lunar')
+        elif 'solar eclipse' in cl: k.add('eclipse-solar')
+        elif 'istasqa' in cl: k.add('istisqa')
+        elif "first salaah" in cl: k.add('first')
+        elif 'news' == cl: k.add('news')
+        m = re.search(r'(1[34]\d\d)', c)
+        if m and ('تراويح' in c or 'taraweeh' in cl): k.add('tr-' + m.group(1))
+        if m and ('tahajjud' in cl or 'تهجد' in c): k.add('th-' + m.group(1))
+        if m and 'ramadhan' in cl: k.add('rm-' + m.group(1))
+    return sorted(k)
+KINDS = [('taraweeh', 'taraweeh'), ('tahajjud', 'tahajjud'), ('qiyam', 'tahajjud'), ('jumu', 'jumuah'), ('friday', 'jumuah'), ('fajr', 'fajr'), ('maghrib', 'maghrib'), ("'asr", 'asr'), (' asr', 'asr'),
+  ('isha', 'isha'), ('eid', 'eid'), ('istisqa', 'istisqa'), ('istasqa', 'istisqa'), ('khusoof', 'eclipse'), ('kusoof', 'eclipse'), ('eclipse', 'eclipse'), ('azan', 'adhan'), ('adhan', 'adhan'), ('athan', 'adhan'), ('khutbah', 'khutbah')]
+MDI = {'hudhaify','qasim','budair','thubaity','buayjan','alalsheikh','hameed-ahmad','muhanna','hudhaify-ahmad','quraafi','barhaji','maghamsi','ayyub','akhdar','binsaleh'}
+E = json.load(open('/home/claude/crawl/all.json'))
+cur = {}
+for l in open('/home/claude/site/data/recordings.json'):
+    l = l.strip().rstrip(',')
+    if l.startswith('{'): r = json.loads(l); cur[r.get('post', '')] = 1
+out = collections.defaultdict(list); stats = collections.Counter(); dropped = 0
+for e in E:
+    ent = {'title': {'$t': e['title']}, 'content': {'$t': e['content']}, 'link': [{'rel': 'alternate', 'href': e['link']}], 'category': [{'term': c} for c in e['cat']], 'published': {'$t': e['pub']}}
+    try: r = H.parse_entry(ent)
+    except Exception as ex: stats['err'] += 1; continue
+    post = re.sub(r'^https?://[^/]+/', '', e['link']).replace('.html', '')
+    if post in cur: stats['dup-current'] += 1; continue
+    tl = (' ' + e['title'].lower() + ' ' + ' '.join(e['cat']).lower())
+    p = r['p']
+    if not p:
+        for k, v in KINDS:
+            if k in tl: p = v; break
+    k = cats_of(e['cat'], e['title'])
+    li = lab_imams(e['cat'])
+    for pt in r['parts']:
+        if not pt['im'] and len(li) == 1: pt['im'] = li[0]
+    ims = []
+    for pt in r['parts']:
+        if pt['im'] and pt['im'] not in ims: ims.append(pt['im'])
+    if not ims: ims = li[:]
+    if ims and all(i.startswith('X-') for i in ims): dropped += 1; continue
+    ims = [i for i in ims if not i.startswith('X-')]
+    if not r['parts']:
+        import urllib.parse
+        raw = urllib.parse.unquote(e['content'])
+        seen = []
+        for u in re.findall(r'(https?://(?:www\.)?archive\.org/download/[^"\'&\s<>]+?\.mp3)', raw):
+            if u not in seen: seen.append(u)
+        r['parts'] = [{'u': u, 'l': '', 'im': (li[0] if len(li) == 1 else None)} for u in seen]
+        for pt in r['parts']:
+            if pt['im'] and pt['im'] not in ims: ims.append(pt['im'])
+        ims = [i for i in ims if not i.startswith('X-')] or ims
+    parts = [{'u': pt['u'].replace('http://', 'https://'), 'l': pt['l'] or None, 'im': (pt['im'] if pt['im'] and not pt['im'].startswith('X-') else None)} for pt in r['parts']]
+    if any(pt['im'] and pt['im'].startswith('X-') for pt in r['parts']):
+        parts = [p2 for p2, o in zip(parts, r['parts']) if not (o['im'] or '').startswith('X-')]
+    imgs = []
+    if any(x.startswith('pics') for x in k) or (not parts and not r['yt']):
+        imgs = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', e['content'])[:24]
+        imgs = [i.replace('http://', 'https://') for i in imgs if 'blogger' in i or 'bp.blogspot' in i or 'googleusercontent' in i]
+    if not parts and not r['yt'] and not imgs: stats['empty'] += 1; continue
+    d = r['d'] or e['pub'][:10]
+    if d[:4] < '2006' or d[:4] > '2026': d = e['pub'][:10]
+    try:
+        y, m, dd = map(int, d.split('-')); hj = Gregorian(y, m, dd).to_hijri(); hh = [hj.day, hj.month, hj.year]
+    except Exception: d = e['pub'][:10]; y, m, dd = map(int, d.split('-')); hj = Gregorian(y, m, dd).to_hijri(); hh = [hj.day, hj.month, hj.year]
+    c = r['c']
+    if not c:
+        jl = ' '.join(e['cat']).lower()
+        if 'makkah' in jl or 'المكي' in jl: c = 'mk'
+        elif 'madina' in jl or 'madeenah' in jl or 'النبوى' in jl: c = 'md'
+        elif ims: c = 'md' if ims[0] in MDI else 'mk'
+    r['c'] = c
+    rec = {'id': 'h' + hashlib.md5(post.encode()).hexdigest()[:9], 'c': r['c'], 'p': p, 'd': d, 'h': hh, 'im': ims, 's': r['s'], 'parts': parts, 'post': post}
+    if r['night']: rec['n'] = r['night']
+    if r['yt']: rec['yt'] = r['yt']
+    if k: rec['k'] = k
+    if imgs: rec['img'] = imgs
+    std = p in ('fajr', 'maghrib', 'isha', 'asr', 'jumuah', 'taraweeh', 'tahajjud', 'eid', 'istisqa') and r['c']
+    if not std or not r['s']: rec['t'] = html.unescape(e['title']).strip()
+    out[d[:4]].append(rec); stats['ok'] += 1
+idx = {'years': {}, 'cats': collections.Counter(), 'imams': collections.defaultdict(lambda: collections.Counter()), 'kinds': collections.Counter()}
+for y, L in out.items():
+    L.sort(key=lambda r: (r['d'], r['p'] or ''), reverse=True)
+    with open('/home/claude/site/data/y/%s.json' % y, 'w') as f:
+        f.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in L) + '\n]\n')
+    idx['years'][y] = len(L)
+    for r in L:
+        for c in r.get('k', []): idx['cats'][c] += 1
+        for i in r['im']: idx['imams'][i][y] += 1
+        idx['kinds'][r['p'] or '-'] += 1
+json.dump(idx, open('/home/claude/site/data/y/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(stats, 'dropped', dropped, sorted(idx['years'].items()), idx['kinds'].most_common(20))
+print(sorted(idx['cats'].items()))

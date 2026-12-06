@@ -2,8 +2,8 @@ name: Update recordings and videos
 
 on:
   schedule:
-    # every 2 hours (12 times a day), at minute 17
-    - cron: "17 */2 * * *"
+    # twice an hour (GitHub may delay scheduled runs; the page also reads haramain.info directly)
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:

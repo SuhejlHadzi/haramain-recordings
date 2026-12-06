@@ -1,0 +1,21 @@
+import json, urllib.request, concurrent.futures, os, time, sys
+OUT = '/home/claude/crawl/raw'
+def get(start):
+    fn = '%s/%06d.json' % (OUT, start)
+    if os.path.exists(fn) and os.path.getsize(fn) > 1000: return start, 'cached'
+    url = 'http://www.haramain.info/feeds/posts/default?alt=json&start-index=%d&max-results=150' % start
+    for k in range(6):
+        try:
+            with urllib.request.urlopen(url, timeout=90) as r: data = json.load(r)
+            ents = data['feed'].get('entry', [])
+            slim = [{'title': e['title']['$t'], 'content': e.get('content', {}).get('$t', ''), 'cat': [c['term'] for c in e.get('category', [])],
+                     'link': [l['href'] for l in e['link'] if l['rel'] == 'alternate'][0], 'pub': e['published']['$t']} for e in ents]
+            json.dump(slim, open(fn, 'w')); return start, len(slim)
+        except Exception as ex:
+            time.sleep(3 + k * 4); err = ex
+    return start, 'ERR %s' % err
+starts = list(range(1, 49900, 150))
+with concurrent.futures.ThreadPoolExecutor(6) as ex:
+    for s, n in ex.map(get, starts):
+        if not isinstance(n, int) or n < 150: print(s, n, flush=True)
+print('done', flush=True)
