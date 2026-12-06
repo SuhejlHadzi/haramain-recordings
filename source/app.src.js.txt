@@ -1735,7 +1735,7 @@
       S.blogBusy = false; delete window[cb]; sc.remove();
       try { blogMerge((j.feed && j.feed.entry) || []); } catch (e) { }
     };
-    sc.src = 'https://www.haramain.info/feeds/posts/default?alt=json-in-script&max-results=24&callback=' + cb;
+    sc.src = 'https://www.blogger.com/feeds/2770201362269837489/posts/default?alt=json-in-script&max-results=24&callback=' + cb;
     sc.onerror = function () { S.blogBusy = false; delete window[cb]; };
     document.head.appendChild(sc);
   }
