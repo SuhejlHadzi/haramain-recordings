@@ -23,5 +23,8 @@ import datetime
 def f(iso):
     d = datetime.date.fromisoformat(iso); return '%d %s %d' % (d.day, d.strftime('%b'), d.year)
 html = open('/home/claude/tools/index.src.html').read().replace('/*BOOT*/', boot).replace('/*RANGE*/', f(st['from']) + ' – ' + f(st['to']))
+import hashlib as _h
+_v = _h.md5((src + open('/home/claude/site/css/site.css').read()).encode()).hexdigest()[:8]
+html = html.replace('src="js/app.js"', 'src="js/app.js?v=' + _v + '"').replace('href="css/site.css"', 'href="css/site.css?v=' + _v + '"').replace('src="js/scene.js"', 'src="js/scene.js?v=' + _v + '"')
 open('/home/claude/site/index.html', 'w').write(html)
 print('app.js', len(src), 'index.html', len(html))
