@@ -2,8 +2,9 @@ name: Update recordings and videos
 
 on:
   schedule:
-    # twice an hour (GitHub may delay scheduled runs; the page also reads haramain.info directly)
-    - cron: "7,37 * * * *"
+    # four times an hour, off the busy top of the hour. GitHub may delay or skip scheduled runs;
+    # the page also reads new posts and their videos from the Blogger feed itself, every five minutes.
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
 
 permissions:

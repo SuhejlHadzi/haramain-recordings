@@ -1,4 +1,4 @@
-"""Keeps the site current. Run by .github/workflows/update.yml every two hours.
+"""Keeps the site current. Run by .github/workflows/update.yml (scheduled every half hour; GitHub may run it less often).
 1. Reads the newest haramain.info posts (Blogger JSON feed) and adds any new recordings to data/recordings.json.
 2. Reads the Haramain Recordings YouTube channel feed and writes data/live.json (newest videos), and attaches
    each video to its recording when the post has none yet."""
@@ -20,10 +20,15 @@ def get(url, timeout=40):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
+FEEDS = ('https://www.blogger.com/feeds/2770201362269837489/posts/default',  # the blog's own feed: fresh, and https works from CI
+         'https://www.haramain.info/feeds/posts/default', 'http://www.haramain.info/feeds/posts/default')
 def feed():
-    for base in ('https://www.haramain.info', 'http://www.haramain.info'):
+    for base in FEEDS:
         try:
-            return json.loads(get(base + '/feeds/posts/default?alt=json&max-results=150'))['feed'].get('entry', [])
+            got = json.loads(get(base + '?alt=json&max-results=150'))['feed'].get('entry', [])
+            if got:
+                print('feed', base, len(got), 'posts, newest', got[0].get('published', {}).get('$t', ''))
+                return got
         except Exception as e:
             print('feed failed', base, e)
     return []
@@ -134,8 +139,13 @@ def main():
             rid = '%s-%s-%s' % (v['c'], v['d'], v['p'])
             if rid in byid and not byid[rid].get('yt'): byid[rid]['yt'] = v['yt']; ytset += 1
             v['rec'] = rid if rid in byid else None
-        live = {'updated': datetime.datetime.utcnow().replace(microsecond=0).isoformat() + 'Z', 'videos': vids[:30]}
-        json.dump(live, open(LIVE, 'w'), ensure_ascii=False, separators=(',', ':'))
+        try: old = json.load(open(LIVE)).get('videos')
+        except Exception: old = None
+        if old != vids[:30]:  # write only when the list changed, so the repo is not committed every run for a timestamp
+            live = {'updated': datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0, tzinfo=None).isoformat() + 'Z', 'videos': vids[:30]}
+            json.dump(live, open(LIVE, 'w'), ensure_ascii=False, separators=(',', ':'))
+        else:
+            print('videos unchanged')
     recs.sort(key=lambda x: (x['d'], ORDER.get(x['p'], 1), x['c']), reverse=True)
     lines = ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in recs)
     open(DATA, 'w').write('[\n' + lines + '\n]\n')

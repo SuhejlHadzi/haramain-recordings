@@ -346,7 +346,9 @@
     var az = (S.still ? 0 : Math.sin(S.time * .05) * 5 + S.pxs * 7) * Math.PI / 180;
     var tx = 0, ty = .95 + m * .55, tz = -m * .9;
     var eye = [tx + Math.sin(az) * Math.cos(elev) * dist, ty + Math.sin(elev) * dist, tz + Math.cos(az) * Math.cos(elev) * dist];
-    var sx = wide ? .3 : 0, sy = wide ? .04 : .44;
+    var sxT = S.shiftT != null && wide ? S.shiftT : (wide ? .3 : 0);
+    S.sxv = S.sxv == null ? sxT : S.sxv + (sxT - S.sxv) * Math.min(1, dt * 3.2);
+    var sx = S.sxv, sy = wide ? .04 : .44;
     var PM = perspective(fov, aspect, .1, 120, sx, sy), VM = lookAt(eye, [tx, ty, tz]);
     gl.clearColor(0, 0, 0, 0);
     gl.clearDepth(1);
@@ -402,6 +404,7 @@
     },
     setLevel: function (v) { S.levelTarget = Math.max(0, Math.min(1, v || 0)); },
     setScroll: function (p) { S.scroll = Math.max(0, Math.min(1, p)); },
+    setShift: function (x) { S.shiftT = x == null ? null : Math.max(-.9, Math.min(.9, x)); if (S.ok && !S.running) { frame(performance.now()); cancelAnimationFrame(S.raf); } }, // moves the Kaaba sideways, e.g. behind the player's artwork
     setStill: function (v) { S.still = !!v; if (v) S.intro = 1; },
     setMode: function (m) { S.mode = m === 'light' ? 'light' : 'dark'; if (S.ok && !S.running) { frame(performance.now()); cancelAnimationFrame(S.raf); } },
     get ok() { return S.ok; },
