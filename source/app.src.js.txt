@@ -366,7 +366,10 @@
         card.classList.remove('swap');
         // on a phone, bring the whole card into view if part of it sits below the screen
         if (innerWidth < 700) {
-          var r = card.getBoundingClientRect(), bar = ($('.tabbar') || { offsetHeight: 0 }).offsetHeight || 0, over = r.bottom - (innerHeight - bar - 12), room = r.top - 76;
+          var r = card.getBoundingClientRect(), floor = innerHeight; // the lowest point not covered by the tab bar or the mini player
+          ['#tabbar', '#mini'].forEach(function (q) { var e = $(q); if (e && !e.hidden && e.offsetHeight) { var t = e.getBoundingClientRect().top; if (t > 0 && t < floor) floor = t; } });
+          var strip = $('#imx .imx-strip'), hd = $('header'), top = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 64;
+          var over = r.bottom - (floor - 12), room = (strip ? strip.getBoundingClientRect().top : r.top) - top - 6; // keep the row of imams in sight
           if (over > 0 && room > 0) window.scrollBy({ top: Math.min(over, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
       });

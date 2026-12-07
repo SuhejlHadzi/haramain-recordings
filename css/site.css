@@ -2097,13 +2097,13 @@ div.muc{opacity:.85}
   .imx-cap b{font-size:23px;font-weight:800;line-height:1.08;letter-spacing:-.03em;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.45)}
   .imx-cap span{font:600 15px/1.6 var(--ar);color:#f3d08a;direction:rtl;text-align:left;text-shadow:0 2px 14px rgba(0,0,0,.5)}
   .imx-badge{height:28px;font-size:12px;padding:0 11px 0 10px}
-  .imx-info{padding:14px 6px 6px}
+  .imx-info{padding:12px 6px 4px}
   .imx-n,.imx-ar{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-  .imx-line{margin-top:8px;font-size:14.5px;-webkit-line-clamp:2}
-  .imx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin-top:14px;padding-top:14px}
+  .imx-line{margin-top:6px;font-size:14.5px;line-height:1.55;-webkit-line-clamp:2}
+  .imx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;margin-top:12px;padding-top:12px}
   .imx-stats b{font-size:17px}
   .imx-stats span{font-size:11.5px;line-height:1.35}
-  .imx-acts{margin-top:16px}
+  .imx-acts{margin-top:14px}
   .imx-acts .btn{flex:1 1 auto;justify-content:center}
 }
 
