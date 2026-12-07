@@ -1,0 +1,43 @@
+# Square portraits (rounded-square frames). Identity comes from the Drive file names (see crops.py, md/crop_md.py).
+from PIL import Image, ImageEnhance, ImageDraw
+import os, sys
+OUT = '/home/claude/drive/sq/out'; os.makedirs(OUT, exist_ok=True)
+SITE = '/home/claude/site/img/imams/full'
+MK = [('1wBSs8lPwFqkKR3PhvSMvv2idjKUvD4_r','baleelah',647,216),('1V1EhjMX-BrfhQt_0521ICAiCFLsNry_a','turki',1056,256),
+      ('1zVnhykbJzC3SESZJ1twFqnzve4kRWrU0','muaiqly',1024,288),('1-eZCOSbVsep8lyXkSb02Ti4lswrX1Y7a','khayyat-usama',1088,192),
+      ('1wK2Mlo6SaY61jJFctw2H3EI1UF3QtXKQ','dosari',1024,224),('1DZwZ-0E9_XgnhCN_UlgWXRcO8Xe_vqTu','ghazzawi',1120,288),
+      ('1B5NXTGp5Do3ZGoAW2evBgYl0TtLXuYi5','binhumaid',1024,288),('1PiPqI0T9A-ZOnlQw9yT6kpXwWImx9tQH','sudais',1088,288)]
+MD = [('budair','1Vw_siSaduRP1s_GSkzFFXRgtvrBku33q',1067,137,577),('muhanna','1iSoW8Knl6-F7g_glIuaVK8eofAWWyzsW',1046,107,512),
+      ('alalsheikh','1FiUGQnGrOTmisG7W2cjZwXrPllG6lmh5',990,213,598),('hudhaify','1OmwkCBTf08kJw29kvI4p0qwupudQMlWq',1046,213,555),
+      ('hameed-ahmad','1MZeocGi_ROxPT4ce35zHTdYqVtmQCzXR',1089,85,448),('hudhaify-ahmad','1GlUbYL-KKDlKP4VwS5dvE3EWjH7OWbTP',1033,290,598),
+      ('qasim','1Sk_afNkIjuDrnB7T9BGw5X3MBJzQUMVv',974,21,406),('buayjan','1yB1LYRu3qCF6iDi9RNy2zRLLs9Sw2v47',990,192,512),
+      ('thubaity','1uW6oefJwldF0EfaGYa6BKVALeuVZOHLF',990,107,470),('quraafi','1UsGYbkH5FBHhJbbs8OkO1YNVo_Ltrkx4',1003,171,1408),
+      ('barhaji','1Zai7jUFwnlUZjrP18OFZxTgoRQjezFuk',1046,256,1500)]
+K = float(sys.argv[1]) if len(sys.argv) > 1 else 0.62   # Makkah square side as a share of frame height
+FY = float(sys.argv[2]) if len(sys.argv) > 2 else 0.40  # Makkah face centre from the top
+HS = float(sys.argv[3]) if len(sys.argv) > 3 else 0.40  # Madinah head height as a share of the side
+TOP = float(sys.argv[4]) if len(sys.argv) > 4 else 0.12 # Madinah head top from the top
+def save(iid, im):
+    im = im.resize((800, 800), Image.LANCZOS); im = ImageEnhance.Contrast(im).enhance(1.03)
+    im.save(f'{OUT}/{iid}.jpg', quality=84, optimize=True, progressive=True); return im
+res = []
+for fid, iid, fx, fy in MK:
+    im = Image.open(f'/home/claude/drive/im/{fid}.bin').convert('RGB'); W, H = im.size
+    s = int(min(W, H) * K); l = max(0, min(W - s, fx - s // 2)); t = max(0, min(H - s, int(fy - FY * s)))
+    res.append((iid, save(iid, im.crop((l, t, l + s, t + s)))))
+for iid, fid, cx, ty, cy in MD:
+    im = Image.open(f'/home/claude/drive/md/{fid}.png').convert('RGB'); W, H = im.size
+    if iid in ('alalsheikh', 'hudhaify-ahmad'): im = im.crop((0, 0, W, 1012)); W, H = im.size
+    hh = cy - ty; s = min(W, H, int(hh / HS)); l = max(0, min(W - s, int(cx - s / 2))); t = max(0, min(H - s, int(ty - TOP * s)))
+    res.append((iid, save(iid, im.crop((l, t, l + s, t + s)))))
+for iid in ('juhany', 'shamsaan', 'maghamsi'):   # only the schedule-tile portraits exist for these
+    im = Image.open(f'{SITE}/{iid}.jpg').convert('RGB'); W, H = im.size
+    t = int(H * .06); res.append((iid, save(iid, im.crop((0, t, W, t + W)))))
+# contact sheet with the rounded-square mask
+n = len(res); cols = 8; cell = 180; sheet = Image.new('RGB', (cols * (cell + 12) + 12, ((n + cols - 1) // cols) * (cell + 34) + 12), (243, 240, 232))
+m = Image.new('L', (cell, cell), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cell - 1, cell - 1), radius=int(cell * .2), fill=255)
+d = ImageDraw.Draw(sheet)
+for k, (iid, im) in enumerate(res):
+    x = 12 + (k % cols) * (cell + 12); y = 12 + (k // cols) * (cell + 34)
+    sheet.paste(im.resize((cell, cell), Image.LANCZOS), (x, y), m); d.text((x + 4, y + cell + 6), iid, fill=(30, 30, 30))
+sheet.save('/home/claude/drive/sq/sheet.png'); print('ok', n)

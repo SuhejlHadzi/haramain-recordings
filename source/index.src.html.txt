@@ -94,6 +94,7 @@
         <div class="week-tabs rv" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div>
       </div>
       <div class="days rv" id="days"></div>
+      <button class="btn ghost sm wk-more" id="wkMore" data-act="wk-all" aria-controls="days" aria-expanded="false" hidden><span>Show the whole week</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     </div>
   </section>
   <section class="band watch tone-night" id="watch" aria-labelledby="wa-h">
@@ -123,13 +124,13 @@
         <div>
           <p class="kicker rv">The imams <span class="ar" lang="ar">أئمة الحرمين</span></p>
           <h2 class="h split" id="im-h">The imams of the Haramain</h2>
-          <p class="lede rv">Ten imams lead the prayers at Masjid al-Haram and eleven at the Prophet’s Mosque, as listed by the Presidency of Religious Affairs. Open one for his recordings this year.</p>
+          <p class="lede rv">Ten imams lead the prayers at Masjid al-Haram and eleven at the Prophet’s Mosque, as listed by the Presidency of Religious Affairs. Choose one to see his year.</p>
         </div>
-        <div class="im-tabs rv" role="group" aria-label="Show imams of"><button class="chip" data-im-tab="mk" aria-pressed="true">Makkah <span class="n">10</span></button><button class="chip" data-im-tab="md" aria-pressed="false">Madinah <span class="n">11</span></button><button class="chip" data-im-tab="former" aria-pressed="false">Earlier imams <span class="n">11</span></button><a class="chip chip-go" href="#/imams">All imams <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="im-tabs rv" role="group" aria-label="Show imams of"><button class="chip" data-im-tab="mk" aria-pressed="true">Makkah <span class="n">10</span></button><button class="chip" data-im-tab="md" aria-pressed="false">Madinah <span class="n">11</span></button><button class="chip" data-im-tab="former" aria-pressed="false">Earlier imams <span class="n">11</span></button></div>
       </div>
+      <div class="pp rv" id="imPP"></div>
+      <div class="sec-foot"><span id="imNote"></span><a class="btn ghost sm" href="#/imams">All imams <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
-    <div class="arcade rv"><div class="track" id="track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Imams. Use the arrow keys to move."></div></div>
-    <div class="wrap"><div class="im-foot"><span id="imNote"></span><div class="arc-nav"><span class="arc-count num" id="arcCount" aria-live="polite"></span><button id="arcPrev" aria-label="Previous imam"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="arcNext" aria-label="Next imam"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div></div>
   </section>
   <section class="band muadhins tone-paper" id="muadhins" aria-labelledby="mu-h">
     <div class="wrap">
@@ -137,13 +138,13 @@
         <div>
           <p class="kicker rv">The muadhins <span class="ar" lang="ar">المؤذنون</span></p>
           <h2 class="h split" id="mu-h">The voices of the adhan</h2>
-          <p class="lede rv">Twenty-three muadhins call the adhan at Masjid al-Haram and seventeen at the Prophet’s Mosque. Choose one to hear him.</p>
+          <p class="lede rv">Twenty-three muadhins call the adhan at Masjid al-Haram and seventeen at the Prophet’s Mosque. Tap one to hear his adhan.</p>
         </div>
-        <div class="im-tabs rv" role="group" aria-label="Show muadhins of"><button class="chip" data-mu-tab="mk" aria-pressed="true">Makkah <span class="n">23</span></button><button class="chip" data-mu-tab="md" aria-pressed="false">Madinah <span class="n">17</span></button><a class="chip chip-go" href="#/muadhins">All muadhins <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        <div class="im-tabs rv" role="group" aria-label="Show muadhins of"><button class="chip" data-mu-tab="mk" aria-pressed="true">Makkah <span class="n">23</span></button><button class="chip" data-mu-tab="md" aria-pressed="false">Madinah <span class="n">17</span></button></div>
       </div>
+      <div class="vw rv" id="muWall" role="group" aria-label="Muadhins"></div>
+      <div class="sec-foot"><span id="muNote"></span><a class="btn ghost sm" href="#/muadhins">All muadhins <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
-    <div class="arcade mu-arcade rv"><div class="track" id="muTrack" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Muadhins. Use the arrow keys to move."></div></div>
-    <div class="wrap"><div class="im-foot"><span id="muNote"></span><div class="arc-nav"><span class="arc-count num" id="muCount" aria-live="polite"></span><button id="muPrev" aria-label="Previous muadhin"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><button id="muNext" aria-label="Next muadhin"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div></div>
   </section>
   <section class="band coll tone-night" id="collections" aria-labelledby="co-h">
     <div class="wrap">

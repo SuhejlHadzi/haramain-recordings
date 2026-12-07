@@ -1,0 +1,39 @@
+# Local build on the live address with live data. usage: wshot.py ENGINE WxH ROUTE "sel|name" ... ("full|name" for full page, "eval:js", "wait:ms")
+import sys, os, re, mimetypes
+from playwright.sync_api import sync_playwright
+BASE = 'https://suhejlhadzi.github.io/haramain-recordings/'; SITE = '/home/claude/site/'
+eng = sys.argv[1]; w, h = [int(v) for v in sys.argv[2].split('x')]; route = sys.argv[3]; steps = sys.argv[4:]
+def handler(r):
+    url = r.request.url; path = url[len(BASE):].split('?')[0].split('#')[0] or 'index.html'
+    if not path.startswith('data/') and os.path.isfile(SITE + path):
+        r.fulfill(status=200, body=open(SITE + path, 'rb').read(), headers={'content-type': mimetypes.guess_type(path)[0] or 'application/octet-stream', 'cache-control': 'no-store'})
+    else: r.continue_()
+with sync_playwright() as p:
+    b = {'webkit': lambda: p.webkit.launch(), 'firefox': lambda: p.firefox.launch(),
+         'chromium': lambda: p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])}[eng]()
+    mob = w < 600; kw = dict(viewport={'width': w, 'height': h}, device_scale_factor=1, ignore_https_errors=True, color_scheme=os.environ.get('CS', 'light'))
+    if eng != 'firefox': kw.update(is_mobile=mob, has_touch=mob)
+    ctx = b.new_context(**kw); ctx.route(re.compile('^' + re.escape(BASE)), handler)
+    ctx.route(re.compile(r'^https://www\.youtube(-nocookie)?\.com/embed'), lambda r: r.fulfill(status=200, body='<html><body style="margin:0;background:#111"></body></html>', headers={'content-type': 'text/html'}))
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    pg.goto(BASE + route, wait_until='load'); pg.wait_for_timeout(3500)
+    pg.evaluate("document.querySelectorAll('.rv,.split').forEach(e=>e.classList.add('in'))")
+    for s in steps:
+        if s.startswith('eval:'): print('EVAL', pg.evaluate(s[5:])); continue
+        if s.startswith('wait:'): pg.wait_for_timeout(int(s[5:])); continue
+        sel, name = s.split('|')
+        out = f'/home/claude/r6/shots/{name}.png'
+        if sel == 'full':
+            H = pg.evaluate("document.documentElement.scrollHeight")
+            for yy in range(0, H, 600): pg.evaluate(f"scrollTo(0,{yy})"); pg.wait_for_timeout(50)
+            pg.evaluate("document.querySelectorAll('.rv,.split').forEach(e=>e.classList.add('in'));scrollTo(0,0)"); pg.wait_for_timeout(800)
+            pg.screenshot(path=out, full_page=True)
+        elif sel == 'view': pg.screenshot(path=out)
+        else:
+            el = pg.query_selector(sel)
+            if not el: print('MISSING', sel); continue
+            el.scroll_into_view_if_needed(); pg.wait_for_timeout(900); el.screenshot(path=out)
+        print('shot', name)
+    print('errors:', errs[:3] if errs else 'none')
+    b.close()

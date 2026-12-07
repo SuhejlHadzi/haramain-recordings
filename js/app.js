@@ -126,20 +126,24 @@
   indexAll();
   function rec(id) { return S.byId.get(id); }
 
-  /* ================= portraits (prototype: optional local preview) ================= */
+  /* ================= portraits: every imam and muadhin in a rounded square ================= */
   function photoOf(id) { var i = IM[id]; return (i && i.photo) || store('ph:' + id) || ''; }
-  function portrait(id, cls) {
-    var i = IM[id] || { arS: '', en: '' }, ph = photoOf(id);
-    return '<div class="portrait arch ' + (ph ? 'has-ph ' : '') + (cls || '') + '">' + MEDAL + '<div class="nm" lang="ar">' + esc(i.arS) + '</div>' +
-      (ph ? '<div class="ph-med"><img src="' + esc(ph) + '" alt="" loading="lazy" decoding="async"></div>' : '') + '</div>';
+  function sqSrc(id, big) { var i = IM[id]; return i && i.full ? 'img/imams/sq/' + (big ? '' : 's/') + id + '.jpg' : ''; }
+  // a calligraphic tile for anyone without a photo: Arabic name, or initials
+  function mono(ar, en, c) {
+    return '<span class="sq-mono ' + (c || '') + '" aria-hidden="true">' + (ar ? '<span class="sq-ar" lang="ar">' + esc(ar) + '</span>' : '<span class="sq-ini">' + esc(initials(en || '')) + '</span>') + '</span>';
   }
+  var LOWRES = { juhany: 1, shamsaan: 1, maghamsi: 1 }; // only the small schedule pictures exist for these, so large frames show the name instead
+  function face(id, cls, sizes, big) {
+    var i = IM[id] || { arS: '', en: '', c: '' }, s = big && LOWRES[id] ? '' : sqSrc(id);
+    return '<span class="sq ' + (cls || '') + '">' + (s ? '<img src="' + s + '" srcset="' + s + ' 320w, ' + sqSrc(id, true) + ' 720w" sizes="' + (sizes || '160px') + '" alt="" loading="lazy" decoding="async">' : mono(i.arS, i.en, i.c)) + '</span>';
+  }
+  function portrait(id, cls) { return face(id, cls, '64px'); }
   function avatar(id) {
     var i = IM[id] || { en: '' }, ph = photoOf(id);
     return '<span class="av" aria-hidden="true">' + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" decoding="async">' : '<span class="ini">' + esc(initials(i.en)) + '</span>') + '</span>';
   }
   function official(id) { return !!(IM[id] && IM[id].photo); }
-  var MEDAL = '<svg class="medal" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path class="inner" d="M14 130V64C14 42 29 25 50 14c21 11 36 28 36 50v66"/><g class="star" transform="translate(50 46)"><path d="M0-15L4.2-10.1 10.6-10.6 10.1-4.2 15 0 10.1 4.2 10.6 10.6 4.2 10.1 0 15-4.2 10.1-10.6 10.6-10.1 4.2-15 0-10.1-4.2-10.6-10.6-4.2-10.1Z"/><circle r="5.2"/></g></svg>';
-  var RIM = '<svg class="rim" viewBox="0 0 100 130" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 130V60C.6 33.4 20.5 13.5 50 .7c29.5 12.8 49.4 32.7 49.4 59.3V130"/></svg>';
 
   /* ================= city ================= */
   function buildWord() { $('#cityWord').innerHTML = Array.apply(null, Array(7)).map(function () { return '<span class="l"><span></span><span></span></span>'; }).join(''); }
@@ -207,13 +211,14 @@
     el.innerHTML = '<div class="lt-still"' + (mq ? ' style="background-image:url(' + mq + ')"' : (r.v ? ' style="' + thumbBg(r) + '"' : '')) + '>' +
       (hq && (REMOTE_OK || r.v) ? '<img class="lt-hq" src="' + esc(hq) + '" alt="" decoding="async" onload="if(this.naturalWidth<200)this.remove()" onerror="this.remove()">' : '') +
       (r.yt && !vid ? '<button class="lt-w" data-watch="' + r.id + '" aria-label="Watch the video">' + icon('film') + '<span>Watch</span></button>' : '') +
-      (IM[id0] ? '<span class="lt-av">' + (IM[id0].full ? '<img src="' + esc(IM[id0].full) + '" alt="">' : avatar(id0)) + '</span>' : '') + '</div>' +
+      (IM[id0] ? '<span class="lt-av">' + face(id0, '', '80px') + '</span>' : '') + '</div>' +
       '<div class="meta"><span class="lab"><span class="tag ' + r.c + '">Latest</span>' + esc(recTitle(r)) + ' · ' + esc(fmtDate(r.d)) + '</span>' +
       '<b>' + esc(who) + '</b><span class="sur">' + esc(sur || C[r.c].m) + '</span></div>' +
       '<div class="row2">' + (vid
         ? '<button class="play-lg" data-watch="' + r.id + '" aria-label="' + esc('Watch ' + recTitle(r) + ', ' + who) + '">' + icon('play', 'f') + '</button><span class="lt-note"><b>Watch the video</b><span>Haramain Recordings on YouTube</span></span>'
         : '<button class="play-lg" data-play="' + r.id + '" data-pi="' + pi + '" aria-label="Play ' + esc(recTitle(r)) + ', ' + esc(who) + '">' + icon('play', 'f') + '</button><div class="mini-wave" aria-hidden="true">' + waveBars(p.pk, 40) + '</div>') +
       '<span class="rd num">' + (dur ? fmtT(dur) : '') + '</span></div>';
+    if (S.imGroup) renderArcade(S.imGroup); // the imams follow the newest prayer too
   }
   function makkahISO() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
   function hijriToday() {
@@ -241,6 +246,7 @@
   }
   function renderWeek() {
     var days = weekDays(), host = $('#days');
+    var wkm = $('#wkMore'); if (wkm) wkm.hidden = days.length <= 3;
     if (!days.length) { host.innerHTML = ''; return; }
     var first = days[days.length - 1].d, last = days[0].d, f = dt(first), l = dt(last);
     $('#weekSub').textContent = f.getUTCDate() + (f.getUTCMonth() !== l.getUTCMonth() ? ' ' + MONF[f.getUTCMonth()] : '') + '–' + l.getUTCDate() + ' ' + MONF[l.getUTCMonth()] + ' ' + l.getUTCFullYear() + ' at ' + C[S.city].m + ', newest first. Tap a prayer to listen.';
@@ -271,21 +277,70 @@
     return IMAMS.filter(function (i) { return g === 'former' ? !i.now : (i.now && i.c === g); })
       .sort(function (a, b) { return (a.since || 9999) - (b.since || 9999) || a.en.localeCompare(b.en); });
   }
+  /* the imams on the home page: one imam in full, the others of his mosque beside him */
+  function imLead(g) { // whoever led the newest prayer of this mosque, video or audio
+    if (g === 'former') return null;
+    var r = latestPrayer(g), id = r && firstIm(r);
+    return id && IM[id] && IM[id].now && IM[id].c === g ? { id: id, r: r } : null;
+  }
+  function imTopSurah(id) {
+    var sc = {}, best = 0, n = 0;
+    S.all.forEach(function (r) { if (r.im.indexOf(id) < 0) return; var seen = {}; (r.s || []).forEach(function (x) { if (seen[x[0]]) return; seen[x[0]] = 1; sc[x[0]] = (sc[x[0]] || 0) + 1; if (sc[x[0]] > best) { best = sc[x[0]]; n = x[0]; } }); });
+    return best > 1 ? n : 0;
+  }
+  function ppFeat(id) {
+    var i = IM[id], lead = S.imLeadNow && S.imLeadNow.id === id ? S.imLeadNow.r : null;
+    return '<a class="pp-photo" href="#/imam/' + id + '" aria-label="Sheikh ' + esc(i.en) + ', his page">' + face(id, 'sq-xl', '(min-width: 1100px) 560px, (min-width: 700px) 40vw, 92vw', true) +
+      (lead ? '<span class="pp-badge"><i aria-hidden="true"></i>Led ' + esc(prayerName(lead)) + ' · ' + esc(fmtDate(lead.d)) + '</span>' : '') + '</a>';
+  }
+  function ppInfo(id) {
+    var i = IM[id], st = S.loaded ? imStats()[id] : null, ax = axFor(id), kp = [], play = '';
+    var role = i.now ? C[i.c].m + (i.since ? ' · imam since ' + i.since + ' AH' : '') : 'Earlier imam · ' + C[i.c].m;
+    if (i.now) {
+      kp.push(S.loaded ? [fmtNum(st ? st.n : 0), 'prayers this year'] : ['<span class="skel" style="width:2ch"></span>', 'prayers this year']);
+      if (st && st.last) kp.push([esc(prayerName(st.last)), 'latest, ' + fmtDate(st.last.d)]);
+      var ts = S.loaded ? imTopSurah(id) : 0; if (ts) kp.push([esc(sName(ts)), 'recited most this year']);
+      if (st && st.last) play = '<button class="btn gold" data-play="' + st.last.id + '" data-ctx="imam">' + icon('play', 'f') + 'Play his latest</button>';
+    } else {
+      var tot = imTotal(id); if (tot) kp.push([fmtNum(tot), 'recordings in the archive']);
+    }
+    if (!play && ax) play = '<a class="btn gold" href="#/album/' + esc(ax) + '">' + icon('play', 'f') + 'His complete Quran</a>';
+    return '<p class="pp-k">' + esc(role) + '</p><h3 class="pp-n">Sheikh ' + esc(i.en) + '</h3><p class="pp-ar" lang="ar">' + esc(i.ar) + '</p>' +
+      (i.line ? '<p class="pp-line">' + esc(i.line) + '</p>' : '') +
+      (kp.length ? '<div class="pp-stats">' + kp.map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' : '') +
+      '<div class="pp-acts">' + play + '<a class="btn ghost" href="#/imam/' + id + '">His page ' + icon('arrow') + '</a></div>';
+  }
   function renderArcade(g) {
     S.imGroup = g;
     $$('[data-im-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.imTab === g)); });
-    var st = S.loaded ? imStats() : null;
-    var list = groupList(g);
-    $('#track').innerHTML = list.map(function (i) {
-      var s = st && st[i.id];
-      var sub = [i.since ? 'Imam since ' + i.since + ' AH' : (i.now ? 'Imam today' : 'Earlier imam')];
-      if (i.now) sub.push(st ? (s ? fmtNum(s.n) + ' prayers this year' : 'No recordings this year') : '<span class="skel"></span> prayers this year');
-      return '<article class="card" data-im="' + i.id + '"><div class="frame">' + archPhoto(i.id) + RIM + '</div>' +
-        '<div class="cap"><b>' + esc(i.en) + '</b><div class="sub">' + sub.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div></div>' +
-        '<button class="card-hit" data-open-imam="' + i.id + '" aria-label="Sheikh ' + esc(i.en) + ', open profile"></button></article>';
-    }).join('');
-    $('#imNote').textContent = g === 'former' ? 'Earlier imams of both mosques. Their full recitations are in the archive.' : (g === 'mk' ? 'Masjid al-Haram' : 'The Prophet’s Mosque') + ' · in order of appointment · Presidency of Religious Affairs';
-    if (FLOWS.im) FLOWS.im.set(g);
+    var host = $('#imPP'), list = groupList(g); if (!host || !list.length) return;
+    S.imLeadNow = imLead(g); S.imSel = S.imSel || {};
+    var sel = S.imSel[g] && IM[S.imSel[g]] ? S.imSel[g] : (S.imLeadNow ? S.imLeadNow.id : list[0].id);
+    var sig = [g, sel, S.imLeadNow ? S.imLeadNow.r.id : '', S.loaded ? S.all.length : 0, HIST.idx ? 1 : 0].join('|');
+    if (host.dataset.sig === sig) return; host.dataset.sig = sig;
+    host.innerHTML = '<div class="pp-feat" id="ppFeat">' + ppFeat(sel) + '</div><div class="pp-side"><div class="pp-info" id="ppInfo" aria-live="polite">' + ppInfo(sel) + '</div>' +
+      '<div class="pp-cast" role="group" aria-label="Choose an imam">' + list.map(function (i) {
+        return '<button class="pp-c" data-pp="' + i.id + '" aria-pressed="' + (i.id === sel) + '" aria-label="Sheikh ' + esc(i.en) + '">' + face(i.id, 'sq-s', '(min-width: 700px) 120px, 76px') +
+          '<span class="pp-cn">' + esc(i.sh || i.en) + '</span>' + (S.imLeadNow && S.imLeadNow.id === i.id ? '<i class="pp-live" title="Led the newest prayer"></i>' : '') + '</button>';
+      }).join('') + '</div></div>';
+    $('#imNote').textContent = g === 'former' ? 'Earlier imams of both mosques. Their recitations are in the archive.' : (g === 'mk' ? 'Masjid al-Haram' : 'The Prophet’s Mosque') + ' · in order of appointment · Presidency of Religious Affairs';
+    var on = host.querySelector('.pp-c[aria-pressed=true]'), cast = on && on.parentNode; // on phones the strip scrolls; bring the chosen imam into view
+    if (cast && cast.scrollWidth > cast.clientWidth + 2) cast.scrollLeft += on.getBoundingClientRect().left - cast.getBoundingClientRect().left - (parseFloat(getComputedStyle(cast).paddingLeft) || 0);
+  }
+  function ppPick(id) {
+    var g = S.imGroup; if (!IM[id]) return;
+    S.imSel = S.imSel || {}; S.imSel[g] = id;
+    $$('#imPP .pp-c').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.pp === id)); });
+    var f = $('#ppFeat'), inf = $('#ppInfo'), done = false;
+    function swap() {
+      if (done) return; done = true;
+      f.innerHTML = ppFeat(id); inf.innerHTML = ppInfo(id);
+      var h = $('#imPP'); if (h) h.dataset.sig = '';
+      requestAnimationFrame(function () { f.classList.remove('swap'); inf.classList.remove('swap'); });
+    }
+    f.classList.add('swap'); inf.classList.add('swap');
+    var big = sqSrc(id, true);
+    if (big) { var im = new Image(); im.onload = im.onerror = function () { setTimeout(swap, 120); }; im.src = big; setTimeout(swap, 450); } else setTimeout(swap, 160);
   }
   /* ================= surah wheel ================= */
   function surahCounts() {
@@ -791,7 +846,7 @@
     $('#miniArt').innerHTML = portrait(imId);
     $('#miniT').textContent = recTitle(r) + ' · ' + C[r.c].en;
     $('#miniS').textContent = 'Sheikh ' + imName(imId) + (p.l ? ' · ' + p.l : '');
-    $('#npArt').innerHTML = '<div class="frame" style="position:absolute;inset:0">' + archPhoto(imId) + RIM + '</div>';
+    $('#npArt').innerHTML = face(imId, 'sq-np', '(min-width: 861px) 400px, 320px', true);
     $('#npT').textContent = recTitle(r);
     $('#npWho').innerHTML = 'Sheikh ' + esc(imName(imId)) + (p.l ? ' · ' + esc(p.l) : '') + '<span class="nk" lang="ar">' + esc((IM[imId] || {}).ar || '') + '</span>';
     $('#npWhen').textContent = C[r.c].m + ' · ' + fmtDate(r.d, { full: true, y: true }) + (r.n ? ', evening · Night ' + r.n + ' of Ramadan ' + r.h[2] : ' · ' + fmtH(r.h));
@@ -824,6 +879,7 @@
       var host = b.closest('.slot,.rowx,.part,.axt,.lr-row,.lr-part') || b;
       host.classList.toggle('playing', !!on);
     });
+    markMu();
   }
   function drawWave() {
     var cv = $('#npWave canvas'); if (!cv || !S.npOpen) return;
@@ -864,7 +920,7 @@
   }
   function bindAudio() {
     audio.addEventListener('play', function () { S.playing = true; updatePlayerUI(false); markPlaying(); document.body.classList.remove('paused'); if (!lvlRaf) lvlRaf = requestAnimationFrame(levelLoop); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
-    audio.addEventListener('pause', function () { S.playing = false; updatePlayerUI(false); document.body.classList.add('paused'); if (window.HScene) HScene.setLevel(0); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
+    audio.addEventListener('pause', function () { S.playing = false; updatePlayerUI(false); markMu(); document.body.classList.add('paused'); if (window.HScene) HScene.setLevel(0); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
     audio.addEventListener('timeupdate', function () { updatePlayerUI(false); if (S.sleepAt && Date.now() > S.sleepAt) { audio.pause(); S.sleepAt = 0; toast('Sleep timer: paused'); } });
     audio.addEventListener('loadedmetadata', function () { updatePlayerUI(false); });
     audio.addEventListener('ended', function () { if (S.sleepEnd) { S.sleepEnd = false; toast('Sleep timer: stopped after this recording'); return; } next(); });
@@ -1178,7 +1234,7 @@
       var rs = S.all.filter(function (r) { var qq = qOf(r); return toks.every(function (t) { return qq.indexOf(t) >= 0; }); });
       sec('Recordings', rs.slice(0, 7).map(function (r) { return { ic: icon(playable(r).length ? 'play' : 'play-o', playable(r).length ? 'f' : ''), t: recTitle(r) + ' · ' + C[r.c].en + ' · ' + fmtDate(r.d, { y: true }), s: 'Sheikh ' + imNames(r) + (surahText(r, true) ? ' · ' + surahText(r, true) : ''), e: fmtT(totalT(r)), fn: function () { playRecord(r.id, undefined, 'search'); } }; }));
       var mus = muList('mk').concat(muList('md')).filter(function (m) { return m.q && norm(m.en + ' ' + m.ar).indexOf(nq) >= 0; });
-      sec('Muadhins', mus.slice(0, 4).map(function (m) { return { ic: esc(initials(m.en)), t: m.en, s: 'Muadhin of ' + C[m.c].m + ' · hear his adhan', fn: function () { go(muHref(m)); } }; }));
+      sec('Muadhins', mus.slice(0, 4).map(function (m) { return { ic: esc(initials(m.en)), t: m.en, s: 'Muadhin of ' + C[m.c].m + ' · plays his adhan', fn: function () { playMu(m.id); } }; }));
     }
     palItems = out; palSel = 0;
     $('#palR').innerHTML = html || '<p class="src" style="padding:14px">No matches.</p>';
@@ -1407,17 +1463,17 @@
   function axAr(col) { return col.k === 'taraweeh' ? 'تراويح ' + col.y : col.k === 'adhan' ? 'الأذان' : (IM[col.im] || {}).arS || ''; }
   function axTrack(p) { return p.n ? p.n + ' · ' + p.l : p.who; }
   function axWho(col, p) { return col.k === 'imam' ? 'Sheikh ' + axName(col) : col.k === 'adhan' ? p.who : C[col.c].m; }
-  function axArt(r) {
+  function axArt(r, cls) {
     var im = r.im[0];
-    if (im) return portrait(im);
-    return '<div class="portrait arch ax-art ' + r.c + '">' + MEDAL + '<div class="nm" lang="ar">' + esc(axAr(r.ax)) + '</div></div>';
+    if (im) return face(im, cls, '64px');
+    return '<span class="sq ' + (cls || '') + '">' + mono(axAr(r.ax), '', r.c) + '</span>';
   }
   function axPlayerUI(r, p) {
     var col = r.ax, ar = p.n && SURAHS[p.n - 1] ? SURAHS[p.n - 1][0] : '';
     $('#miniArt').innerHTML = axArt(r);
     $('#miniT').textContent = axTrack(p) + ' · ' + C[r.c].en;
     $('#miniS').textContent = axTitle(col);
-    $('#npArt').innerHTML = '<div class="frame" style="position:absolute;inset:0">' + (r.im[0] ? archPhoto(r.im[0]) : axArt(r)) + RIM + '</div>';
+    $('#npArt').innerHTML = r.im[0] ? face(r.im[0], 'sq-np', '(min-width: 861px) 400px, 320px', true) : axArt(r, 'sq-np');
     $('#npT').textContent = p.n ? p.l : p.who;
     $('#npWho').innerHTML = esc(col.k === 'adhan' ? p.l : axTitle(col)) + (ar ? '<span class="nk" lang="ar">' + esc(ar) + '</span>' : '');
     $('#npWhen').textContent = axSub(col) + ' · from the archive';
@@ -1475,113 +1531,8 @@
   }
   function openAlbum(id) { go('#/album/' + id); }
 
-  /* ================= coverflow: one spring-driven carousel, used for the imams and the muadhins ================= */
-  var FLOWS = {};
-  function Flow(o) {
-    var F = { pos: 0, target: 0, vel: 0, raf: 0, last: 0, w: 280, cur: -1, cards: [], drag: null, g: null };
-    var tr = $(o.track); if (!tr) return null;
-    var VIS = o.vis || 4.6, SIDE = o.side || .58, FADE = o.fade || .26;
-    function spacing() { return F.w * (window.innerWidth < 700 ? (o.km || .64) : (o.k || .8)); }
-    function kick() { if (!F.raf) { F.last = performance.now(); F.raf = requestAnimationFrame(tick); } }
-    function tick(now) {
-      var dt = Math.min(.05, Math.max(0, (now - F.last) / 1000)); F.last = now;
-      if (!F.drag) {
-        var k = 120, d = 2 * Math.sqrt(k) * .92, a = (F.target - F.pos) * k - F.vel * d;
-        F.vel += a * dt; F.pos += F.vel * dt;
-        if (Math.abs(F.target - F.pos) < .0008 && Math.abs(F.vel) < .004) { F.pos = F.target; F.vel = 0; }
-      }
-      F.paint();
-      F.raf = (F.drag || F.pos !== F.target) ? requestAnimationFrame(tick) : 0;
-    }
-    F.measure = function () { var c = F.cards[0]; F.w = c ? c.offsetWidth : 280; };
-    F.set = function (g) {
-      var cards = $$('.card', tr), keep = F.g === g && F.cards.length === cards.length;
-      F.cards = cards; F.g = g; F.cur = -1;
-      if (!keep) { F.pos = F.target = 0; F.vel = 0; }
-      F.measure(); F.paint();
-    };
-    F.go = function (i) {
-      var n = F.cards.length; if (!n) return;
-      F.target = clamp(Math.round(i), 0, n - 1);
-      if (RM) { F.pos = F.target; F.vel = 0; F.paint(); return; }
-      kick();
-    };
-    F.paint = function () {
-      var cards = F.cards, sp = spacing();
-      for (var i = 0; i < cards.length; i++) {
-        var c = cards[i], off = i - F.pos, a = Math.abs(off);
-        if (a > VIS) { if (c._v !== 0) { c.style.visibility = 'hidden'; c._v = 0; } continue; }
-        if (c._v !== 1) { c.style.visibility = ''; c._v = 1; }
-        var x = (off < 0 ? -1 : 1) * (a < 1 ? a * sp : sp + (a - 1) * sp * SIDE);
-        var sc = 1 - Math.min(a, 4) * .075, ry = clamp(-off * 24, -40, 40);
-        c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (a * 10).toFixed(1) + 'px,0) perspective(1100px) rotateY(' + ry.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
-        c.style.opacity = (a < 1 ? 1 : Math.max(0, 1 - (a - 1) * FADE)).toFixed(3);
-        c.style.zIndex = String(100 - Math.round(a * 10));
-      }
-      var k = clamp(Math.round(F.pos), 0, cards.length - 1);
-      if (k !== F.cur) {
-        F.cur = k;
-        cards.forEach(function (c, i) { c.classList.toggle('on', i === k); var h = $('.card-hit', c); if (h) h.tabIndex = i === k ? 0 : -1; });
-        var n = $(o.count); if (n) n.textContent = cards.length ? (k + 1) + ' / ' + cards.length : '';
-        var pv = $(o.prev), nx = $(o.next); if (pv) pv.disabled = k <= 0; if (nx) nx.disabled = k >= cards.length - 1;
-      }
-    };
-    window.addEventListener('resize', function () { F.measure(); F.paint(); }, { passive: true });
-    var pv = $(o.prev), nx = $(o.next);
-    if (pv) pv.onclick = function () { F.go(F.target - 1); };
-    if (nx) nx.onclick = function () { F.go(F.target + 1); };
-    tr.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { F.go(F.target + 1); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft') { F.go(F.target - 1); e.preventDefault(); }
-      else if (e.key === 'Home') { F.go(0); e.preventDefault(); } else if (e.key === 'End') { F.go(F.cards.length - 1); e.preventDefault(); }
-    });
-    tr.addEventListener('pointerdown', function (e) { if (e.button) return; F.drag = { x: e.clientX, y: e.clientY, p: F.pos, lx: e.clientX, lt: performance.now(), v: 0, moved: false, id: e.pointerId }; });
-    window.addEventListener('pointermove', function (e) {
-      var d = F.drag; if (!d) return;
-      var dx = e.clientX - d.x;
-      if (!d.moved) {
-        if (Math.abs(dx) < 7) return;
-        if (Math.abs(e.clientY - d.y) > Math.abs(dx)) { F.drag = null; return; }
-        d.moved = true; tr.classList.add('dragging'); try { tr.setPointerCapture(d.id); } catch (x) { }
-        kick();
-      }
-      var sp = spacing(), n = F.cards.length, p = d.p - dx / sp;
-      if (p < 0) p = p * .35; else if (p > n - 1) p = n - 1 + (p - n + 1) * .35;
-      F.pos = p;
-      var now = performance.now(), t = now - d.lt;
-      if (t > 0) { var v = -(e.clientX - d.lx) / sp / t * 1000; d.v = d.v * .3 + v * .7; }
-      d.lx = e.clientX; d.lt = now;
-    });
-    function end() {
-      var d = F.drag; if (!d) return; F.drag = null; tr.classList.remove('dragging');
-      if (!d.moved) return;
-      if (performance.now() - d.lt > 90) d.v = 0;
-      F.vel = clamp(d.v, -14, 14) * .6;
-      F.go(F.pos + clamp(d.v * .16, -2.5, 2.5));
-      tr.addEventListener('click', function k(ev) { ev.stopPropagation(); ev.preventDefault(); tr.removeEventListener('click', k, true); }, true);
-    }
-    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
-    var wt = 0;
-    tr.addEventListener('wheel', function (e) {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !F.cards.length) return;
-      e.preventDefault();
-      F.target = clamp(F.target + e.deltaX / (spacing() * 1.6), 0, F.cards.length - 1); kick();
-      clearTimeout(wt); wt = setTimeout(function () { F.go(F.target); }, 110);
-    }, { passive: false });
-    tr.addEventListener('click', function (e) {
-      var c = e.target.closest('.card'); if (!c) return;
-      var i = F.cards.indexOf(c);
-      if (i >= 0 && i !== F.cur) { e.preventDefault(); e.stopPropagation(); F.go(i); }
-    }, true);
-    tr.addEventListener('focusin', function (e) { var c = e.target.closest('.card'), i = F.cards.indexOf(c); if (i >= 0 && i !== F.cur) F.go(i); });
-    return F;
-  }
   function axFor(id) { var m = { muaiqly: 'HaramainMaher' }; if (m[id]) return m[id]; var a = AX_IDX[id]; return a || ''; }
-  function archPhoto(id) {
-    var i = IM[id];
-    if (i && i.full) return '<div class="arch-ph"><img src="' + esc(i.full) + '" alt="" loading="lazy" decoding="async"></div><div class="arch-nm" lang="ar">' + esc(i.arS) + '</div>';
-    return portrait(id);
-  }
+  function archPhoto(id, sizes) { return face(id, 'sq-l', sizes || '(min-width: 900px) 360px, 70vw', true); }
 
   /* ================= services page and about page ================= */
   PAGE.services = function () {
@@ -1606,7 +1557,7 @@
     if (q && q.to) setTimeout(function () { var el = document.getElementById(q.to === 'sponsors' ? 'ab-sponsors' : q.to); if (el) el.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 120);
     if (!HIST.idx) histIndex().then(function () { if (PG.cur === 'about') { var b = $('.ab-nums b'); if (b) b.textContent = fmtNum(libTotal()); } }, function () { });
   };
-  PAGE.home = function () { if (FLOWS.im) FLOWS.im.measure(); if (FLOWS.mu) FLOWS.mu.measure(); if (FLOWS.im) FLOWS.im.paint(); if (FLOWS.mu) FLOWS.mu.paint(); };
+  PAGE.home = function () { };
 
   /* ================= this year: the year in one line ================= */
   function collEvents() {
@@ -1946,7 +1897,7 @@
   var AXS = {"tr": 76, "y0": 1407, "y1": 1447, "im": 35, "ad": 114, "trk": 12129, "h": 2255};
   PAGE.album = function (id, q) {
     var host = $('#albumIn');
-    host.innerHTML = '<header class="ph tone-night al-ph"><div class="wrap">' + crumbs([['#/', 'Home'], ['#/archive', 'Archive']], 'Album') + '<div class="al-hero"><div class="al-art"><span class="skel" style="position:absolute;inset:0;border-radius:50% 50% 0 0/38% 38% 0 0"></span></div><div class="al-meta"><span class="skel" style="width:30%"></span><span class="skel" style="width:70%;height:2em"></span></div></div></div></header>';
+    host.innerHTML = '<header class="ph tone-night al-ph"><div class="wrap">' + crumbs([['#/', 'Home'], ['#/archive', 'Archive']], 'Album') + '<div class="al-hero"><div class="al-art"><span class="skel" style="position:absolute;inset:0;border-radius:clamp(16px,2vw,26px)"></span></div><div class="al-meta"><span class="skel" style="width:30%"></span><span class="skel" style="width:70%;height:2em"></span></div></div></div></header>';
     axLoad().then(function () {
       if (PG.cur !== 'album' || PG.arg !== id) return;
       var r = rec('ax-' + id);
@@ -1964,7 +1915,7 @@
         return gh + '<button class="axt" data-play="' + r.id + '" data-pi="' + i + '" data-ctx="ax" data-k="' + esc(key) + '"><span class="ax-n num">' + (p.n || (i + 1)) + '</span><span class="ax-l"><b>' + esc(p.l) + '</b>' + (s ? '<small>' + esc(s[2]) + '</small>' : groups ? '<small>' + esc(p.who) + '</small>' : '') + '</span>' + (s ? '<span class="nk" lang="ar">' + esc(s[0]) + '</span>' : '<span class="nk"></span>') + '<span class="num ax-d">' + fmtT(p.t) + '</span></button>';
       }).join('');
       host.innerHTML = '<header class="ph tone-night al-ph"><div class="wrap">' + crumbs([['#/', 'Home'], ['#/archive' + (col.k === 'taraweeh' ? '' : '?tab=' + col.k), 'Archive']], axTitle(col)) +
-        '<div class="al-hero"><div class="al-art"><div class="frame">' + (r.im[0] ? archPhoto(r.im[0]) : axArt(r)) + RIM + '</div></div><div class="al-meta"><span class="tag ' + r.c + '">' + C[r.c].m + '</span><h1 class="ph-t">' + esc(axTitle(col)) + '</h1><p class="al-ar" lang="ar">' + esc(axAr(col)) + '</p><p class="ph-l">' + esc(axSub(col)) + '</p>' +
+        '<div class="al-hero"><div class="al-art">' + (r.im[0] ? archPhoto(r.im[0], '240px') : axArt(r, 'sq-l')) + '</div><div class="al-meta"><span class="tag ' + r.c + '">' + C[r.c].m + '</span><h1 class="ph-t">' + esc(axTitle(col)) + '</h1><p class="al-ar" lang="ar">' + esc(axAr(col)) + '</p><p class="ph-l">' + esc(axSub(col)) + '</p>' +
         '<div class="al-kpis"><div><b class="num">' + cnt + '</b><span>' + (groups ? 'recordings' : 'surahs') + '</span></div><div><b class="num">' + Math.round(col.h) + '</b><span>hours</span></div>' + (col.k === 'taraweeh' ? '<div><b class="num">' + col.g + '</b><span>Ramadan, Gregorian year</span></div>' : '') + '</div>' +
         '<div class="ph-a"><button class="btn gold" data-play="' + r.id + '" data-pi="0" data-ctx="ax">' + icon('play', 'f') + 'Play from the start</button>' + (col.im && IM[col.im] ? '<a class="btn ghost" href="#/imam/' + col.im + '">Sheikh ' + esc(IM[col.im].en) + ' ' + icon('arrow') + '</a>' : '') + '</div></div></div></div></header>' +
         '<div class="pg-body"><div class="wrap al-body"><div class="al-tools">' + (cnt > 10 ? '<label class="fc-find al-find">' + icon('search') + '<input id="axQ" type="search" placeholder="' + (groups ? 'Find a muadhin' : 'Find a surah') + '" autocomplete="off" aria-label="Filter this album"></label>' : '') + '<span class="al-n" id="axN">' + cnt + ' ' + (groups ? 'recordings' : 'tracks') + '</span></div>' +
@@ -2001,7 +1952,7 @@
     $('#imGrid').innerHTML = groupList(IMP.g).map(function (i) {
       var s = st && st[i.id], n = imTotal(i.id);
       var line = i.since ? 'Imam since ' + i.since + ' AH' : i.now ? 'Imam today' : 'Earlier imam of ' + C[i.c].m;
-      return '<a class="imc" href="#/imam/' + i.id + '"><span class="frame">' + archPhoto(i.id) + RIM + '</span><span class="imc-t"><b>' + esc(i.en) + '</b><span class="nk" lang="ar">' + esc(i.ar) + '</span><small>' + esc(line) + '</small>' +
+      return '<a class="imc" href="#/imam/' + i.id + '">' + archPhoto(i.id, '(min-width: 900px) 260px, 45vw') + '<span class="imc-t"><b>' + esc(i.en) + '</b><span class="nk" lang="ar">' + esc(i.ar) + '</span><small>' + esc(line) + '</small>' +
         '<span class="imc-n">' + (s ? '<span><b class="num">' + fmtNum(s.n) + '</b> this year</span>' : '') + (n ? '<span><b class="num">' + fmtNum(n) + '</b> in the archive</span>' : '') + '</span></span></a>';
     }).join('');
     histIndex().then(function () { if (PG.cur === 'imams' && !PG.idxDone) { PG.idxDone = 1; PAGE.imams(a, q); } }, function () { });
@@ -2026,7 +1977,7 @@
     if (yk.length) kp.push([yk[0], 'first recording here']);
     if (st) { kp.push([fmtNum(st.n), 'prayers this year']); kp.push([Math.round(st.t / 3600), 'hours this year']); }
     host.innerHTML = '<header class="ph ip-ph"><div class="wrap">' + crumbs([['#/', 'Home'], ['#/imams' + (i.now ? (i.c === 'md' ? '?g=md' : '') : '?g=former'), 'Imams']], i.en) +
-      '<div class="ip-hero"><div class="ip-art"><div class="frame">' + archPhoto(id) + RIM + '</div></div><div class="ip-meta"><span class="tag ' + i.c + '">' + C[i.c].m + '</span><h1 class="ph-t">Sheikh ' + esc(i.en) + '</h1><p class="ip-ar" lang="ar">' + esc(i.ar) + '</p><p class="ip-role">' + esc(role) + '</p>' + (i.line ? '<p class="ph-l">' + esc(i.line) + '</p>' : '') + src +
+      '<div class="ip-hero"><div class="ip-art">' + archPhoto(id, '(min-width: 820px) 360px, 70vw') + '</div><div class="ip-meta"><span class="tag ' + i.c + '">' + C[i.c].m + '</span><h1 class="ph-t">Sheikh ' + esc(i.en) + '</h1><p class="ip-ar" lang="ar">' + esc(i.ar) + '</p><p class="ip-role">' + esc(role) + '</p>' + (i.line ? '<p class="ph-l">' + esc(i.line) + '</p>' : '') + src +
       '<div class="ph-a">' + (recs.length ? '<button class="btn gold" data-play="' + recs[0].id + '" data-ctx="imam">' + icon('play', 'f') + 'Play the latest</button>' : '') + (total ? '<a class="btn ghost" href="' + pageHash('library', '', { im: id }) + '">All recordings ' + icon('arrow') + '</a>' : '') + (ax ? '<a class="btn ghost" href="#/album/' + ax + '">The complete Quran</a>' : '') + '</div>' +
       (kp.length ? '<div class="ip-kpis">' + kp.map(function (k) { return '<div><b class="num">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' : '') + '</div></div></div></header>' +
       '<div class="pg-body"><div class="wrap ip-body">' +
@@ -2045,34 +1996,70 @@
   var MU = null;
   function muList(c) {
     if (!MU) MU = {
-      mk: MUADHINS.map(function (m) { return { id: m.id, en: m.en, ar: m.ar, ph: 'img/muadhins/' + m.id + '.jpg', q: MU_KEY[m.id] || '', c: 'mk' }; }),
+      mk: MUADHINS.map(function (m) { return { id: m.id, en: m.en, ar: m.ar, ph: 'img/muadhins/' + m.id + '.jpg', phs: 'img/muadhins/s/' + m.id + '.jpg', q: MU_KEY[m.id] || '', c: 'mk' }; }),
       md: MU_MD.map(function (x) { var p = x.split('|'); return { id: 'md-' + norm(p[0]).replace(/ /g, '-'), en: p[0], ar: '', ph: '', q: p[1], c: 'md' }; })
     };
     return MU[c];
   }
-  function muArt(m) {
-    return m.ph ? '<div class="arch-ph"><img src="' + m.ph + '" alt="" loading="lazy" decoding="async"></div>' + (m.ar ? '<div class="arch-nm" lang="ar">' + esc(m.ar) + '</div>' : '')
-      : '<div class="portrait arch mu-med">' + MEDAL + '<div class="ini">' + esc(initials(m.en)) + '</div></div>';
+  function muArt(m, cls, big) {
+    return '<span class="sq ' + (cls || '') + '">' + (m.ph ? '<img src="' + (big ? m.ph : m.phs) + '" alt="" loading="lazy" decoding="async">' : mono(m.ar, m.en, m.c)) + '</span>';
   }
   function muHref(m) { return '#/album/' + (m.c === 'mk' ? 'MuadhinsMakkah' : 'HaramainMuadhins') + '?q=' + encodeURIComponent(m.q); }
+  function muById(id) { return muList('mk').concat(muList('md')).filter(function (m) { return m.id === id; })[0]; }
+  // the muadhin's adhan, straight into the player; his other recordings follow in the queue
+  function playMu(id) {
+    var m = muById(id); if (!m || !m.q) return;
+    var q = norm(m.q);
+    axLoad().then(function () {
+      var r = rec('ax-' + (m.c === 'mk' ? 'MuadhinsMakkah' : 'HaramainMuadhins')), best = -1;
+      if (r) r.parts.forEach(function (p, i) {
+        if (norm(p.who + ' ' + p.l).indexOf(q) < 0) return;
+        if (best < 0 || (/adhan/i.test(p.l) && !/adhan/i.test(r.parts[best].l))) best = i;
+      });
+      if (best < 0) { go(muHref(m)); return; }
+      playRecord(r.id, best, 'ax');
+    }, function () { toast('The adhan could not load right now'); });
+  }
+  function muPlayingId() {
+    var c = cur(); if (!c || !c.r.ax || c.r.ax.k !== 'adhan') return '';
+    var who = norm(c.p.who + ' ' + c.p.l), hit = '';
+    muList(c.r.c).forEach(function (m) { if (!hit && m.q && who.indexOf(norm(m.q)) >= 0) hit = m.id; });
+    return hit;
+  }
+  function markMu() {
+    var id = muPlayingId(), on = !!(id && !audio.paused);
+    $$('[data-mu-play]').forEach(function (b) { var me = b.dataset.muPlay === id; b.classList.toggle('playing', me); b.classList.toggle('paused', me && !on); });
+  }
+  function muTile(m, cls) {
+    return '<button class="vw-c' + (cls ? ' ' + cls : '') + '" data-mu-play="' + m.id + '"' + (m.q ? '' : ' disabled') + ' aria-label="' + esc(m.en) + (m.q ? ', play his adhan' : '') + '"><span class="vw-art">' + muArt(m, 'sq-m') +
+      '<span class="vw-play" aria-hidden="true">' + icon('play', 'f') + '</span><span class="vw-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>' +
+      '<span class="vw-n"><b>' + esc(m.en) + '</b>' + (m.ar ? '<span class="nk" lang="ar">' + esc(m.ar) + '</span>' : '') + '</span></button>';
+  }
   function renderMuFlow(c) {
     S.muGroup = c;
     $$('[data-mu-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.muTab === c)); });
-    var list = muList(c);
-    $('#muTrack').innerHTML = list.map(function (m) {
-      return '<article class="card mu-card"><div class="frame">' + muArt(m) + RIM + '</div><div class="cap"><b>' + esc(m.en) + '</b><div class="sub"><span>' + (m.q ? 'Hear his adhan' : 'Muadhin of ' + C[c].m) + '</span></div></div>' +
-        (m.q ? '<a class="card-hit" href="' + muHref(m) + '" aria-label="' + esc(m.en) + ', hear his adhan"></a>' : '') + '</article>';
-    }).join('');
+    var list = muList(c), host = $('#muWall'); if (!host) return;
+    host.innerHTML = list.map(function (m) { return muTile(m); }).join('');
     $('#muNote').textContent = (c === 'mk' ? 'Masjid al-Haram' : 'The Prophet’s Mosque') + ' · ' + list.length + ' muadhins';
-    if (FLOWS.mu) FLOWS.mu.set(c);
+    muBalance(); markMu();
   }
+  // even rows on the wall: 17 voices sit 6, 6, 5 rather than 8, 8, 1
+  function muBalance() {
+    var host = $('#muWall'), t = host && host.firstElementChild; if (!t) return;
+    host.style.maxWidth = '';
+    if (getComputedStyle(host).display !== 'flex') return;
+    var gap = parseFloat(getComputedStyle(host).columnGap) || 16, w = t.getBoundingClientRect().width, n = host.children.length;
+    var per = Math.max(1, Math.floor((host.clientWidth + gap) / (w + gap))), rows = Math.ceil(n / per), even = Math.ceil(n / rows);
+    if (even < per) host.style.maxWidth = Math.ceil(even * w + (even - 1) * gap + 1) + 'px';
+  }
+  window.addEventListener('resize', function () { clearTimeout(muBalance.t); muBalance.t = setTimeout(muBalance, 150); }, { passive: true });
   PAGE.muadhins = function (a, q) {
     var c = q.g === 'md' ? 'md' : 'mk';
     $$('[data-mup-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mupTab === c)); });
     $('#muGrid').innerHTML = muList(c).map(function (m) {
-      var tag = m.q ? 'a' : 'div';
-      return '<' + tag + ' class="muc"' + (m.q ? ' href="' + muHref(m) + '"' : '') + '><span class="frame">' + muArt(m) + RIM + '</span><span class="muc-t"><b>' + esc(m.en) + '</b>' + (m.ar ? '<span class="nk" lang="ar">' + esc(m.ar) + '</span>' : '') + '<small>' + (m.q ? icon('play', 'f') + 'Hear his adhan' : 'Muadhin of ' + esc(C[c].m)) + '</small></span></' + tag + '>';
+      return '<div class="muc">' + muTile(m, 'vw-l') + (m.q ? '<a class="muc-all" href="' + muHref(m) + '">All his recordings ' + icon('arrow') + '</a>' : '') + '</div>';
     }).join('');
+    markMu();
   };
 
   function refreshPages() {
@@ -2152,6 +2139,8 @@
       if ((b = t.closest('[data-act=ax-retry]'))) { renderArchive(); return; }
       if ((b = t.closest('[data-album]'))) { e.preventDefault(); go('#/album/' + b.dataset.album); return; }
       if ((b = t.closest('[data-im-tab]'))) { S.imGroupAuto = false; renderArcade(b.dataset.imTab); return; }
+      if ((b = t.closest('[data-pp]'))) { ppPick(b.dataset.pp); return; }
+      if ((b = t.closest('[data-mu-play]'))) { if (b.classList.contains('playing') && !audio.paused) { audio.pause(); } else if (b.classList.contains('playing')) { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { }); } else playMu(b.dataset.muPlay); return; }
       if ((b = t.closest('[data-coll]'))) { openLibrary({ coll: b.dataset.coll }); return; }
       if ((b = t.closest('[data-surah]'))) { openLibrary({ surah: +b.dataset.surah }); return; }
       if ((b = t.closest('[data-libimam]'))) { openLibrary({ imam: b.dataset.libimam }); return; }
@@ -2192,6 +2181,7 @@
       else if (act === 'sleep') sleepMenu(b);
       else if (act === 'wv-more') { WV.n += 24; wvRender(); }
       else if (act === 'album-retry') PAGE.album(PG.arg, PG.q);
+      else if (act === 'wk-all') { var dd = $('#days'), on = !dd.classList.contains('all'); dd.classList.toggle('all', on); b.setAttribute('aria-expanded', String(on)); b.querySelector('span').textContent = on ? 'Show fewer days' : 'Show the whole week'; if (!on) { var wk = $('#week'); if (wk && wk.getBoundingClientRect().top < 0) wk.scrollIntoView({ block: 'start' }); } }
       else if (act === 'np-more') { var c = cur(); if (c) moreMenu(b, c.r); }
     });
     document.addEventListener('keydown', function (e) {
@@ -2271,8 +2261,6 @@
     $('#mosqueAr').textContent = C[S.city].mar; $('#mosqueEn').textContent = C[S.city].m; setLive(S.city);
     $$('[data-city-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cityBtn === S.city)); });
     updateModeLabels(); setThemeColor(); followHostTheme();
-    FLOWS.im = Flow({ track: '#track', prev: '#arcPrev', next: '#arcNext', count: '#arcCount' });
-    FLOWS.mu = Flow({ track: '#muTrack', prev: '#muPrev', next: '#muNext', count: '#muCount', k: .84, km: .68, vis: 6.6, side: .5, fade: .16 });
     renderLatest(); renderWeek(); renderWatch(); renderArcade(S.city); renderMuFlow('mk'); renderColl(); renderAxEntry();
     bind(); renderSponsors(); bindServices(); bindWheel(); bindLib(); bindWave(); bindAudio(); bindWatch();
     tickClock(); setInterval(tickClock, 15000);
