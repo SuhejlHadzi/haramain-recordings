@@ -1,0 +1,28 @@
+# usage: engcmp.py DIR W NAME [engA engB]
+import sys, json
+d, w, name = sys.argv[1], sys.argv[2], sys.argv[3]
+A, B = (sys.argv[4], sys.argv[5]) if len(sys.argv) > 5 else ('chromium', 'webkit')
+a = json.load(open(f'{d}/{A}_{w}_{name}.json')); b = json.load(open(f'{d}/{B}_{w}_{name}.json'))
+print(f'== {name} @{w}: H {A} {a["H"]} vs {B} {b["H"]}; sw {a["sw"]}/{b["sw"]}; errs {B}: {b["errs"][:2]}')
+flags = []
+for k, va in a['els'].items():
+    vb = b['els'].get(k)
+    if not vb:
+        if va[2] * va[3] > 2500: flags.append((va[2]*va[3], 'MISSING in ' + B, va, None))
+        continue
+    wa, ha, wb, hb = va[2], va[3], vb[2], vb[3]
+    if wa*ha > 900 and (wb < 4 or hb < 4): flags.append((wa*ha, 'COLLAPSED', va, vb)); continue
+    dw, dh = abs(wa-wb), abs(ha-hb)
+    if (dw > 80 and dw > .3*max(wa,1)) or (dh > 80 and dh > .3*max(ha,1)): flags.append((max(dw,dh)*100, 'SIZE', va, vb))
+for k, vb in b['els'].items():
+    if vb[0] + vb[2] > b['W'] + 2 and vb[2] > 0 and k in a['els'] and a['els'][k][0] + a['els'][k][2] <= a['W'] + 2:
+        flags.append((vb[2], 'OFFRIGHT in ' + B, a['els'][k], vb))
+flags.sort(key=lambda x: -x[0])
+seen = set(); n = 0
+for f in flags:
+    tag = f[2][4]
+    if (f[1], tag) in seen: continue
+    seen.add((f[1], tag)); n += 1
+    print(f'  {f[1]:12} {tag[:60]:60} {A}={f[2][:4]} {B}={f[3][:4] if f[3] else None}')
+    if n >= 14: break
+if not flags: print('  ok')

@@ -1,0 +1,33 @@
+# usage: engdump.py ENGINE W ROUTE1,ROUTE2,... OUTDIR [base]
+import sys, json, re
+from playwright.sync_api import sync_playwright
+eng, w = sys.argv[1], int(sys.argv[2]); routes = sys.argv[3].split(','); out = sys.argv[4]
+base = sys.argv[5] if len(sys.argv) > 5 else 'http://127.0.0.1:8765/'
+JS = """()=>{
+ const out={}; const W=innerWidth;
+ const key=e=>{let p=[];while(e&&e!==document.body){let i=0,s=e;while((s=s.previousElementSibling))i++;p.push(e.tagName.toLowerCase()+i);e=e.parentElement}return p.reverse().join('/')};
+ const roots=[document.querySelector('.page.on'),document.querySelector('header'),document.querySelector('#np.on, #np[open], .np.on'),document.querySelector('.theatre.on, #theatre.on')].filter(Boolean);
+ roots.forEach(r=>r.querySelectorAll('*').forEach(e=>{const cs=getComputedStyle(e); if(cs.display==='none'||cs.visibility==='hidden')return; if(e.closest('svg')&&e.tagName.toLowerCase()!=='svg')return;
+   const b=e.getBoundingClientRect(); const cls=(typeof e.className==='string'?e.className:'').trim().split(/\\s+/).slice(0,3).join('.');
+   out[key(e)]=[Math.round(b.left),Math.round(b.top+scrollY),Math.round(b.width),Math.round(b.height),e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(cls?'.'+cls:'')];}));
+ return {W, H:document.documentElement.scrollHeight, sw:document.documentElement.scrollWidth, els:out};}"""
+with sync_playwright() as p:
+    b = p.webkit.launch() if eng=='webkit' else (p.firefox.launch() if eng=='firefox' else p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']))
+    mob = w < 600
+    for r in routes:
+        kw = dict(viewport={'width':w,'height':844 if mob else 900}, device_scale_factor=1, ignore_https_errors=True)
+        if eng != 'firefox': kw.update(is_mobile=mob, has_touch=mob)
+        ctx = b.new_context(**kw); pg = ctx.new_page(); errs=[]
+        pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+        pg.goto(base + r, wait_until='load'); pg.wait_for_timeout(2200)
+        H = pg.evaluate("document.documentElement.scrollHeight")
+        for yy in range(0, H, 700):
+            pg.evaluate(f"window.scrollTo(0,{yy})"); pg.wait_for_timeout(60)
+        pg.evaluate("document.querySelectorAll('.rv,.split,[data-count]').forEach(e=>e.classList.add('in'))")
+        pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(1200)
+        d = pg.evaluate(JS); d['errs'] = errs
+        name = re.sub(r'[^a-z0-9]+', '_', r.lower()).strip('_') or 'home'
+        json.dump(d, open(f'{out}/{eng}_{w}_{name}.json', 'w'))
+        print(eng, w, r, 'els', len(d['els']), 'H', d['H'], 'sw', d['sw'], ('ERR ' + errs[0]) if errs else '')
+        ctx.close()
+    b.close()

@@ -1,0 +1,11 @@
+#!/bin/bash
+# Run before every deploy. The site must work the same in Chrome, Safari (WebKit) and Firefox,
+# on phones and desktops. Needs: python3 -m playwright install webkit firefox; local server on :8765.
+cd "$(dirname "$0")"
+python3 sweep.py                                   # JS errors and sideways overflow (Chrome)
+for e in webkit firefox chromium; do python3 xeng.py $e 320,390,768,1024,1101,1288,1440,1920; done   # watch band
+python3 npfit_wk.py wknp dark                      # phone player fits without scrolling (Safari)
+for e in webkit chromium; do python3 xtv.py $e 844x390,667x375,1440x560,390x844; done              # video theatre fits
+R='#/,#/watch,#/library,#/archive,#/archive?tab=imam,#/album/HaramainQuraafi,#/imams,#/imam/sudais,#/muadhins,#/services,#/about'
+for e in chromium webkit; do for w in 1440 390; do python3 engdump.py $e $w "$R" eng; done; done
+for w in 1440 390; do for n in home watch library archive archive_tab_imam album_haramainquraafi imams imam_sudais muadhins services about; do python3 engcmp.py eng $w $n; done; done

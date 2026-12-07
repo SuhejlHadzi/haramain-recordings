@@ -1,0 +1,33 @@
+# Local build on the live address with live data, in any engine. usage: xeng.py ENGINE W1,W2,.. [shotprefix] [selector]
+import sys, os, re, json, mimetypes
+from playwright.sync_api import sync_playwright
+BASE = 'https://suhejlhadzi.github.io/haramain-recordings/'; SITE = '/home/claude/site/'
+eng = sys.argv[1]; widths = [int(x) for x in sys.argv[2].split(',')]
+pref = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != '-' else None
+sel = sys.argv[4] if len(sys.argv) > 4 else '#watch'
+def handler(route):
+    url = route.request.url; path = url[len(BASE):].split('?')[0].split('#')[0] or 'index.html'
+    if not path.startswith('data/') and os.path.isfile(SITE + path):
+        route.fulfill(status=200, body=open(SITE + path, 'rb').read(), headers={'content-type': mimetypes.guess_type(path)[0] or 'application/octet-stream', 'cache-control': 'no-store'})
+    else: route.continue_()
+with sync_playwright() as p:
+    b = {'webkit': lambda: p.webkit.launch(), 'firefox': lambda: p.firefox.launch(),
+         'chromium': lambda: p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])}[eng]()
+    for w in widths:
+        mob = w < 600; kw = dict(viewport={'width': w, 'height': 844 if mob else 900}, device_scale_factor=1)
+        if eng != 'firefox': kw.update(is_mobile=mob, has_touch=mob)
+        ctx = b.new_context(**kw); ctx.route(re.compile('^' + re.escape(BASE)), handler)
+        pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)[:140]))
+        pg.goto(BASE + '#/', wait_until='load'); pg.wait_for_timeout(4000)
+        pg.evaluate("document.querySelectorAll('.rv,.split').forEach(e=>e.classList.add('in'))")
+        el = pg.query_selector(sel); el.scroll_into_view_if_needed(); pg.wait_for_timeout(1300)
+        m = pg.evaluate("""()=>{const q=s=>document.querySelector(s),R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]};
+          return {screen:R(q('#watch .screen')),reel:R(q('#watch .reel')),tile:R(q('#watch .reel .vc')),more:R(q('#watch .reel-more')),sw:document.documentElement.scrollWidth}}""")
+        s, r, t = m['screen'], m['reel'], m['tile']
+        ok = s and s[0] > 100 and s[1] > 100 and t and t[1] > 60 and m['sw'] <= w
+        if s and w > 1100: ok = ok and abs(r[1] - s[1]) <= 2
+        print(f"{eng:8} {w:5} {'OK ' if ok else 'BAD'} {json.dumps(m)} {('ERR ' + errs[0]) if errs else ''}")
+        if pref: el.screenshot(path=f'/home/claude/r6/shots/{pref}_{eng}_{w}.png')
+        ctx.close()
+    b.close()

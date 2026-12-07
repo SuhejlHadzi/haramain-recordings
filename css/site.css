@@ -1979,3 +1979,11 @@ div.muc{opacity:.85}
 .sv-i[aria-selected=true] b{transform:none}
 .sv-i[aria-selected=true] .tt{transform:translateX(6px)}
 @media (max-width:900px){.sv-i[aria-selected=true] .tt{transform:none}}
+
+/* ===== round 9: Safari. The video screen takes its size from its width (16:9, 4:5 on phones), never from the row, and Up next follows its height ===== */
+.cinema{align-items:start}
+.screen{align-self:start;justify-self:stretch;width:100%}
+@media (min-width:1101px){.reel{align-self:stretch;height:100%}}
+/* round 9: the video always fits the window height, so its controls stay in view (phones held sideways, short windows) */
+.tv-screen{max-width:calc((100vh - 84px) * 16 / 9);margin-inline:auto}
+@supports (height:100svh){.tv-screen{max-width:calc((100svh - 84px) * 16 / 9)}}

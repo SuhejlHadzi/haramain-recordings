@@ -1,0 +1,26 @@
+import re, sys
+from playwright.sync_api import sync_playwright
+SIZES=[(1440,900,False),(390,844,True)]
+THEMES=['light']
+routes = ['#/', '#/watch', '#/library', '#/library?y=2012&p=maghrib', '#/library?q=yusuf', '#/library?k=videos', '#/archive', '#/archive?tab=imam', '#/archive?tab=adhan', '#/archive?tab=years', '#/album/HaramainTurki', '#/album/MuadhinsMakkah?q=mulla', '#/imams', '#/imams?g=md', '#/imams?g=former', '#/imam/sudais', '#/imam/hudhaify', '#/muadhins', '#/muadhins?g=md', '#/services', '#/about', '#/about?to=sponsors', '#/?to=week', '#/nonexistent']
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    for (w,h,mob) in SIZES:
+        for theme in THEMES:
+            ctx = b.new_context(viewport={'width':w,'height':h}, color_scheme=theme, is_mobile=mob, has_touch=mob)
+            ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())
+            pg = ctx.new_page(); errs=[]
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.on('console', lambda m: errs.append('console '+m.text) if m.type=='error' and 'Failed to load resource' not in m.text and 'net::' not in m.text else None)
+            pg.goto('http://127.0.0.1:8765/', wait_until='load'); pg.wait_for_timeout(1200)
+            for r in routes:
+                pg.evaluate("h=>{location.hash=h}", r); pg.wait_for_timeout(1300)
+                res = pg.evaluate("""()=>{const W=innerWidth; const sw=document.documentElement.scrollWidth;
+                  const pg=document.querySelector('.page.on'); let off=[];
+                  if(pg){ pg.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect(); if(r.width>0 && r.right>W+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.track,.ll-years,.ip-mates,.lr-chips,.wv-chips,.im-tabs,.ax-tabs,.ip-years,.ll-surahs,.svs,.chips,.lr-facets-wrap,.reel,.vlist,.yr-in,.sv-cards')) off.push((e.className||e.tagName).toString().slice(0,40)+':'+Math.round(r.right)); }); }
+                  return {sw, W, page: document.body.dataset.page, off: off.slice(0,4)} }""")
+                bad = res['sw'] > res['W'] + 1 or res['off']
+                if bad: print(w, theme, r, res)
+            print(w, theme, 'errors:', errs[:5] if errs else 'none')
+            ctx.close()
+    b.close()

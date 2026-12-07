@@ -1,0 +1,37 @@
+# Preview the local build on the live address, with live data: serve our HTML/JS/CSS/images, let data come from the site.
+import sys, os, re, mimetypes
+from playwright.sync_api import sync_playwright
+BASE = 'https://suhejlhadzi.github.io/haramain-recordings/'
+SITE = '/home/claude/site/'
+w,h,theme,start = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
+steps = sys.argv[5:]
+def handler(route):
+    url = route.request.url
+    path = url[len(BASE):].split('?')[0].split('#')[0]
+    if path == '': path = 'index.html'
+    if not path.startswith('data/') and os.path.isfile(SITE + path):
+        ct = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+        route.fulfill(status=200, body=open(SITE + path, 'rb').read(), headers={'content-type': ct, 'cache-control': 'no-store'})
+    else:
+        route.continue_()
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+    ctx = b.new_context(viewport={'width':w,'height':h}, color_scheme=theme, is_mobile=w<600, has_touch=w<600)
+    ctx.route(re.compile(r'^' + re.escape(BASE)), handler)
+    pg = ctx.new_page(); errs=[]
+    pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)))
+    pg.goto(BASE + start, wait_until='load'); pg.wait_for_timeout(4500)
+    for s in steps:
+        k,_,v = s.partition(':')
+        if k=='wait': pg.wait_for_timeout(int(v))
+        elif k=='eval': print('EVAL', pg.evaluate(v))
+        elif k=='shot': pg.screenshot(path=f'/home/claude/r6/shots/{v}.png'); print('shot', v)
+        elif k=='hash': pg.evaluate("h=>{location.hash=h}", v); pg.wait_for_timeout(1500)
+        elif k=='click': pg.click(v)
+        elif k=='el':
+            sel,_,name = v.partition('|')
+            pg.evaluate("s=>{const e=document.querySelector(s); window.scrollTo(0, e.getBoundingClientRect().top+scrollY-80)}", sel); pg.wait_for_timeout(1300)
+            pg.evaluate("document.querySelectorAll('.rv,.split').forEach(e=>e.classList.add('in'))"); pg.wait_for_timeout(800)
+            pg.locator(sel).first.screenshot(path=f'/home/claude/r6/shots/{name}.png'); print('el', name)
+    print('\n'.join(errs) or 'no errors')
+    b.close()

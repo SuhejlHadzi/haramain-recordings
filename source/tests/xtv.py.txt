@@ -1,0 +1,27 @@
+import sys, os, re, json, mimetypes
+from playwright.sync_api import sync_playwright
+BASE = 'https://suhejlhadzi.github.io/haramain-recordings/'; SITE = '/home/claude/site/'
+eng = sys.argv[1]; widths = [tuple(int(v) for v in x.split('x')) for x in sys.argv[2].split(',')]
+def handler(route):
+    url = route.request.url; path = url[len(BASE):].split('?')[0].split('#')[0] or 'index.html'
+    if not path.startswith('data/') and os.path.isfile(SITE + path):
+        route.fulfill(status=200, body=open(SITE + path, 'rb').read(), headers={'content-type': mimetypes.guess_type(path)[0] or 'application/octet-stream', 'cache-control': 'no-store'})
+    else: route.continue_()
+with sync_playwright() as p:
+    b = {'webkit': lambda: p.webkit.launch(), 'firefox': lambda: p.firefox.launch(),
+         'chromium': lambda: p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])}[eng]()
+    for (w, h) in widths:
+        mob = w < 600; kw = dict(viewport={'width': w, 'height': h}, device_scale_factor=1)
+        if eng != 'firefox': kw.update(is_mobile=mob, has_touch=mob)
+        ctx = b.new_context(**kw); ctx.route(re.compile('^' + re.escape(BASE)), handler)
+        ctx.route(re.compile(r'^https://www\.youtube(-nocookie)?\.com/embed'), lambda r: r.fulfill(status=200, body='<html><body style="margin:0;background:#111"></body></html>', headers={'content-type': 'text/html'}))
+        pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)[:140]))
+        pg.goto(BASE + '#/', wait_until='load'); pg.wait_for_timeout(4000)
+        pg.evaluate("document.querySelector('#watch .scr-play').click()"); pg.wait_for_timeout(1800)
+        m = pg.evaluate("""()=>{const R=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};
+          return {hash:location.hash, tv:R('#tvScreen'), fr:R('#tvScreen iframe'), back:R('#tv .back, .tv-back, [data-act=tvback]'), sw:document.documentElement.scrollWidth}}""")
+        print(eng, w, h, json.dumps(m), ('ERR ' + errs[0]) if errs else '')
+        pg.screenshot(path=f'/home/claude/r6/shots/TV_{eng}_{w}x{h}.png')
+        ctx.close()
+    b.close()

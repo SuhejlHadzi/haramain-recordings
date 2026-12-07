@@ -1,0 +1,36 @@
+import re, sys
+from playwright.sync_api import sync_playwright
+sizes = [(320,568),(375,548),(375,667),(390,664),(390,844),(414,896),(430,932),(360,640),(667,375),(844,390)]
+tag = sys.argv[1] if len(sys.argv)>1 else 'np'
+theme = sys.argv[2] if len(sys.argv)>2 else 'dark'
+with sync_playwright() as p:
+    b = p.webkit.launch()
+    out=[]
+    for (w,h) in sizes:
+        ctx = b.new_context(viewport={'width':w,'height':h}, color_scheme=theme, is_mobile=True, has_touch=True, device_scale_factor=1)
+        ctx.route(re.compile(r'^https?://(?!127\.0\.0\.1)'), lambda r: r.abort())
+        pg = ctx.new_page(); errs=[]
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto('http://127.0.0.1:8765/#/', wait_until='load'); pg.wait_for_timeout(1200)
+        pg.evaluate("document.querySelector('#latest .play-lg').click()"); pg.wait_for_timeout(700)
+        pg.evaluate("location.hash='#now'"); pg.wait_for_timeout(1400)
+        m = pg.evaluate("""()=>{const np=document.getElementById('np'); const H=np.clientHeight;
+          const els={top:'.np-top',art:'#npArt',info:'.np-info',wave:'#npWave',ctrls:'.ctrls',extra:'.np-extra'};
+          const r={}; for(const k in els){const e=np.querySelector(els[k]); if(e){const b=e.getBoundingClientRect(); r[k]=[Math.round(b.top),Math.round(b.bottom),Math.round(b.width)];}}
+          return {H, sh: np.scrollHeight, r}}""")
+        fit = m['sh'] <= m['H'] + 1 and all(v[1] <= m['H'] + 1 for v in m['r'].values())
+        print(w, h, 'FIT' if fit else 'OVERFLOW', 'scrollH', m['sh'], 'H', m['H'], m['r'], errs[:2])
+        fn=f'/home/claude/r6/shots/{tag}_{w}x{h}.png'; pg.screenshot(path=fn); out.append(fn)
+        ctx.close()
+    b.close()
+from PIL import Image
+ims=[Image.open(f) for f in out]
+port=[i for i in ims if i.height>i.width]; land=[i for i in ims if i.width>i.height]
+H=max(i.height for i in port); W=sum(i.width+16 for i in port)
+s=Image.new('RGB',(W,H),'#888'); x=0
+for i in port: s.paste(i,(x,0)); x+=i.width+16
+s.save(f'/home/claude/r6/shots/{tag}_portrait.png')
+H=sum(i.height+16 for i in land); W=max(i.width for i in land)
+s=Image.new('RGB',(W,H),'#888'); y=0
+for i in land: s.paste(i,(0,y)); y+=i.height+16
+s.save(f'/home/claude/r6/shots/{tag}_landscape.png')
