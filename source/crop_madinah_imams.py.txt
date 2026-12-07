@@ -1,0 +1,31 @@
+from PIL import Image, ImageEnhance
+import json, sys
+# id, drive file id, head centre x, head top y, chin y  (pixels in the original image; identity from the Drive file names)
+C = [
+ ('budair',        '1Vw_siSaduRP1s_GSkzFFXRgtvrBku33q', 1067, 137, 577),
+ ('muhanna',       '1iSoW8Knl6-F7g_glIuaVK8eofAWWyzsW', 1046, 107, 512),
+ ('alalsheikh',    '1FiUGQnGrOTmisG7W2cjZwXrPllG6lmh5',  990, 213, 598),
+ ('hudhaify',      '1OmwkCBTf08kJw29kvI4p0qwupudQMlWq', 1046, 213, 555),
+ ('hameed-ahmad',  '1MZeocGi_ROxPT4ce35zHTdYqVtmQCzXR', 1089,  85, 448),
+ ('hudhaify-ahmad','1GlUbYL-KKDlKP4VwS5dvE3EWjH7OWbTP', 1033, 290, 598),
+ ('qasim',         '1Sk_afNkIjuDrnB7T9BGw5X3MBJzQUMVv',  974,  21, 406),
+ ('buayjan',       '1yB1LYRu3qCF6iDi9RNy2zRLLs9Sw2v47',  990, 192, 512),
+ ('thubaity',      '1uW6oefJwldF0EfaGYa6BKVALeuVZOHLF',  990, 107, 470),
+ ('quraafi',       '1UsGYbkH5FBHhJbbs8OkO1YNVo_Ltrkx4', 1003, 171, 1408),
+ ('barhaji',       '1Zai7jUFwnlUZjrP18OFZxTgoRQjezFuk', 1046, 256, 1500),
+]
+if len(sys.argv) > 1: json.dump(C, open('/home/claude/drive/md/crops.json', 'w'))
+for iid, fid, cx, ty, cy in C:
+    im = Image.open('/home/claude/drive/md/%s.png' % fid).convert('RGB'); W, H = im.size
+    if iid in ('alalsheikh', 'hudhaify-ahmad'): im = im.crop((0, 0, W, 1012)); W, H = im.size  # a white player bar runs along the bottom of these frames
+    hh = cy - ty
+    h = min(H, int(hh / .40)); w = int(h / 1.3)
+    if w > W: w = W; h = int(w * 1.3)
+    t = max(0, min(H - h, int(ty - .07 * h))); l = max(0, min(W - w, int(cx - w / 2)))
+    full = im.crop((l, t, l + w, t + h)).resize((600, 780), Image.LANCZOS)
+    full = ImageEnhance.Contrast(full).enhance(1.03)
+    full.save('/home/claude/drive/md/out/%s_full.jpg' % iid, quality=86, optimize=True, progressive=True)
+    s = min(W, H, int(hh * 1.08)); fy = ty + hh * .56
+    l2 = max(0, min(W - s, int(cx - s / 2))); t2 = max(0, min(H - s, int(fy - s * .5)))
+    im.crop((l2, t2, l2 + s, t2 + s)).resize((240, 240), Image.LANCZOS).save('/home/claude/drive/md/out/%s.jpg' % iid, quality=86, optimize=True, progressive=True)
+    print(iid, (l, t, w, h), (l2, t2, s))

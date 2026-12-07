@@ -878,11 +878,11 @@
     if (on) {
       S.lastFocusNP = document.activeElement;
       np.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { np.classList.add('on'); drawWave(); }); });
-      document.body.classList.add('locked', 'np-open'); updatePlayerUI(true);
+      document.body.classList.add('locked', 'np-open'); document.body.classList.toggle('np-q', np.classList.contains('q-open')); updatePlayerUI(true);
       setTimeout(npShift, 60);
       setTimeout(function () { var b = $('[data-act=np-close]'); if (b) b.focus({ preventScroll: true }); }, 80);
     } else {
-      np.classList.remove('on'); document.body.classList.remove('np-open'); setTimeout(function () { if (!S.npOpen) np.hidden = true; }, 600);
+      np.classList.remove('on'); document.body.classList.remove('np-open', 'np-q'); setTimeout(function () { if (!S.npOpen) np.hidden = true; }, 600);
       if (window.HScene && HScene.setShift) HScene.setShift(null);
       if (!S.sheetOpen) document.body.classList.remove('locked');
       if (S.lastFocusNP && S.lastFocusNP.focus) try { S.lastFocusNP.focus({ preventScroll: true }); } catch (e) { }
@@ -2139,7 +2139,7 @@
       else if (act === 'fwd15') seek(15);
       else if (act === 'expand') go('#now');
       else if (act === 'speed') { var sp = [1, 1.25, 1.5, .75], k = (sp.indexOf(S.speed) + 1) % sp.length; S.speed = sp[k]; audio.playbackRate = S.speed; b.textContent = S.speed + '×'; }
-      else if (act === 'queue') { var q = $('#npQueue'); q.hidden = !q.hidden; b.setAttribute('aria-pressed', String(!q.hidden)); }
+      else if (act === 'queue') { var q = $('#npQueue'); q.hidden = !q.hidden; b.setAttribute('aria-pressed', String(!q.hidden)); $('#np').classList.toggle('q-open', !q.hidden); document.body.classList.toggle('np-q', !q.hidden); }
       else if (act === 'sleep') sleepMenu(b);
       else if (act === 'wv-more') { WV.n += 24; wvRender(); }
       else if (act === 'album-retry') PAGE.album(PG.arg, PG.q);
