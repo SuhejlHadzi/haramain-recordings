@@ -288,59 +288,92 @@
     S.all.forEach(function (r) { if (r.im.indexOf(id) < 0) return; var seen = {}; (r.s || []).forEach(function (x) { if (seen[x[0]]) return; seen[x[0]] = 1; sc[x[0]] = (sc[x[0]] || 0) + 1; if (sc[x[0]] > best) { best = sc[x[0]]; n = x[0]; } }); });
     return best > 1 ? n : 0;
   }
-  function ppFeat(id) {
-    var i = IM[id], lead = S.imLeadNow && S.imLeadNow.id === id ? S.imLeadNow.r : null;
-    return '<a class="pp-photo" href="#/imam/' + id + '" aria-label="Sheikh ' + esc(i.en) + ', his page">' + face(id, 'sq-xl', '(min-width: 1100px) 560px, (min-width: 700px) 40vw, 92vw', true) +
-      (lead ? '<span class="pp-badge"><i aria-hidden="true"></i>Led ' + esc(prayerName(lead)) + ' · ' + esc(fmtDate(lead.d)) + '</span>' : '') + '</a>';
-  }
-  function ppInfo(id) {
+  // the chosen imam's card: photo (name on it on phones), then his role, line, numbers and actions
+  function imxCard(id) {
     var i = IM[id], st = S.loaded ? imStats()[id] : null, ax = axFor(id), kp = [], play = '';
+    var lead = S.imLeadNow && S.imLeadNow.id === id ? S.imLeadNow.r : null;
     var role = i.now ? C[i.c].m + (i.since ? ' · imam since ' + i.since + ' AH' : '') : 'Earlier imam · ' + C[i.c].m;
     if (i.now) {
       kp.push(S.loaded ? [fmtNum(st ? st.n : 0), 'prayers this year'] : ['<span class="skel" style="width:2ch"></span>', 'prayers this year']);
       if (st && st.last) kp.push([esc(prayerName(st.last)), 'latest, ' + fmtDate(st.last.d)]);
-      var ts = S.loaded ? imTopSurah(id) : 0; if (ts) kp.push([esc(sName(ts)), 'recited most this year']);
+      var ts = S.loaded ? imTopSurah(id) : 0; if (ts) kp.push([esc(sName(ts)), 'recited most']);
       if (st && st.last) play = '<button class="btn gold" data-play="' + st.last.id + '" data-ctx="imam">' + icon('play', 'f') + 'Play his latest</button>';
     } else {
       var tot = imTotal(id); if (tot) kp.push([fmtNum(tot), 'recordings in the archive']);
     }
     if (!play && ax) play = '<a class="btn gold" href="#/album/' + esc(ax) + '">' + icon('play', 'f') + 'His complete Quran</a>';
-    return '<p class="pp-k">' + esc(role) + '</p><h3 class="pp-n">Sheikh ' + esc(i.en) + '</h3><p class="pp-ar" lang="ar">' + esc(i.ar) + '</p>' +
-      (i.line ? '<p class="pp-line">' + esc(i.line) + '</p>' : '') +
-      (kp.length ? '<div class="pp-stats">' + kp.map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' : '') +
-      '<div class="pp-acts">' + play + '<a class="btn ghost" href="#/imam/' + id + '">His page ' + icon('arrow') + '</a></div>';
+    return '<a class="imx-photo" href="#/imam/' + id + '" aria-label="Sheikh ' + esc(i.en) + ', his page">' + face(id, 'sq-xl', '(min-width: 1100px) 480px, (min-width: 700px) 38vw, 92vw', true) +
+      (lead ? '<span class="imx-badge"><i aria-hidden="true"></i>Led ' + esc(prayerName(lead)) + ' · ' + esc(fmtDate(lead.d)) + '</span>' : '') +
+      '<span class="imx-cap" aria-hidden="true"><b>Sheikh ' + esc(i.en) + '</b><span lang="ar">' + esc(i.ar) + '</span></span></a>' +
+      '<div class="imx-info"><p class="imx-k">' + esc(role) + '</p><h3 class="imx-n">Sheikh ' + esc(i.en) + '</h3><p class="imx-ar" lang="ar">' + esc(i.ar) + '</p>' +
+      (i.line ? '<p class="imx-line">' + esc(i.line) + '</p>' : '') +
+      (kp.length ? '<div class="imx-stats">' + kp.map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' : '') +
+      '<div class="imx-acts">' + play + '<a class="btn ghost" href="#/imam/' + id + '">His page ' + icon('arrow') + '</a></div></div>';
   }
   function renderArcade(g) {
     S.imGroup = g;
     $$('[data-im-tab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.imTab === g)); });
-    var host = $('#imPP'), list = groupList(g); if (!host || !list.length) return;
+    var host = $('#imx'), list = groupList(g); if (!host || !list.length) return;
     S.imLeadNow = imLead(g); S.imSel = S.imSel || {};
     var sel = S.imSel[g] && IM[S.imSel[g]] ? S.imSel[g] : (S.imLeadNow ? S.imLeadNow.id : list[0].id);
     var sig = [g, sel, S.imLeadNow ? S.imLeadNow.r.id : '', S.loaded ? S.all.length : 0, HIST.idx ? 1 : 0].join('|');
     if (host.dataset.sig === sig) return; host.dataset.sig = sig;
-    host.innerHTML = '<div class="pp-feat" id="ppFeat">' + ppFeat(sel) + '</div><div class="pp-side"><div class="pp-info" id="ppInfo" aria-live="polite">' + ppInfo(sel) + '</div>' +
-      '<div class="pp-cast" role="group" aria-label="Choose an imam">' + list.map(function (i) {
-        return '<button class="pp-c" data-pp="' + i.id + '" aria-pressed="' + (i.id === sel) + '" aria-label="Sheikh ' + esc(i.en) + '">' + face(i.id, 'sq-s', '(min-width: 700px) 120px, 76px') +
-          '<span class="pp-cn">' + esc(i.sh || i.en) + '</span>' + (S.imLeadNow && S.imLeadNow.id === i.id ? '<i class="pp-live" title="Led the newest prayer"></i>' : '') + '</button>';
-      }).join('') + '</div></div>';
+    host.innerHTML = '<div class="imx-strip" role="tablist" aria-label="Choose an imam">' + list.map(function (i) {
+        var on = i.id === sel;
+        return '<button class="imx-c" role="tab" id="imxT-' + i.id + '" aria-selected="' + on + '" aria-controls="imxCard" tabindex="' + (on ? 0 : -1) + '" data-imx="' + i.id + '">' + face(i.id, 'sq-s', '(min-width: 700px) 120px, 72px') +
+          '<span class="imx-cn">' + esc(i.sh || i.en) + '</span>' + (S.imLeadNow && S.imLeadNow.id === i.id ? '<i class="imx-live" title="Led the newest prayer"></i>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="imx-card" id="imxCard" role="tabpanel" aria-labelledby="imxT-' + sel + '" aria-live="polite">' + imxCard(sel) + '</div>';
     $('#imNote').textContent = g === 'former' ? 'Earlier imams of both mosques. Their recitations are in the archive.' : (g === 'mk' ? 'Masjid al-Haram' : 'The Prophet’s Mosque') + ' · in order of appointment · Presidency of Religious Affairs';
-    var on = host.querySelector('.pp-c[aria-pressed=true]'), cast = on && on.parentNode; // on phones the strip scrolls; bring the chosen imam into view
-    if (cast && cast.scrollWidth > cast.clientWidth + 2) cast.scrollLeft += on.getBoundingClientRect().left - cast.getBoundingClientRect().left - (parseFloat(getComputedStyle(cast).paddingLeft) || 0);
+    imxStrip(false); imxNotch();
   }
-  function ppPick(id) {
-    var g = S.imGroup; if (!IM[id]) return;
+  // on phones the row of imams scrolls: keep the chosen one in view, centred
+  function imxStrip(smooth) {
+    var on = $('#imx .imx-c[aria-selected=true]'), strip = on && on.parentNode; if (!strip || strip.scrollWidth <= strip.clientWidth + 2) return;
+    var r = on.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+    var x = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, strip.scrollLeft + (r.left - sr.left) - (sr.width - r.width) / 2));
+    if (Math.abs(x - strip.scrollLeft) < 2) return;
+    if (smooth && strip.scrollTo) strip.scrollTo({ left: x, behavior: 'smooth' }); else strip.scrollLeft = x;
+  }
+  // arrow keys move along the row, like any set of tabs
+  document.addEventListener('keydown', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.imx-c'); if (!b) return;
+    var all = $$('#imx .imx-c'), k = all.indexOf(b), n = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (k + 1) % all.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (k - 1 + all.length) % all.length;
+    else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = all.length - 1;
+    if (n < 0) return; e.preventDefault(); imxPick(all[n].dataset.imx, true);
+  });
+  // the little pointer on the card sits under the chosen imam (tablets and computers)
+  function imxNotch() {
+    var card = $('#imxCard'), on = $('#imx .imx-c[aria-selected=true]'); if (!card || !on) return;
+    var cr = card.getBoundingClientRect(), r = on.getBoundingClientRect(), x = r.left + r.width / 2 - cr.left;
+    card.style.setProperty('--nx', Math.max(28, Math.min(cr.width - 28, x)) + 'px');
+  }
+  window.addEventListener('resize', function () { clearTimeout(imxNotch.t); imxNotch.t = setTimeout(imxNotch, 120); }, { passive: true });
+  function imxPick(id, focus) {
+    var g = S.imGroup, card = $('#imxCard'); if (!IM[id] || !card) return;
     S.imSel = S.imSel || {}; S.imSel[g] = id;
-    $$('#imPP .pp-c').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.pp === id)); });
-    var f = $('#ppFeat'), inf = $('#ppInfo'), done = false;
+    $$('#imx .imx-c').forEach(function (b) { var on = b.dataset.imx === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus({ preventScroll: true }); });
+    card.setAttribute('aria-labelledby', 'imxT-' + id);
+    imxStrip(true); imxNotch();
+    var done = false;
     function swap() {
       if (done) return; done = true;
-      f.innerHTML = ppFeat(id); inf.innerHTML = ppInfo(id);
-      var h = $('#imPP'); if (h) h.dataset.sig = '';
-      requestAnimationFrame(function () { f.classList.remove('swap'); inf.classList.remove('swap'); });
+      card.innerHTML = imxCard(id);
+      var h = $('#imx'); if (h) h.dataset.sig = '';
+      requestAnimationFrame(function () {
+        card.classList.remove('swap');
+        // on a phone, bring the whole card into view if part of it sits below the screen
+        if (innerWidth < 700) {
+          var r = card.getBoundingClientRect(), bar = ($('.tabbar') || { offsetHeight: 0 }).offsetHeight || 0, over = r.bottom - (innerHeight - bar - 12), room = r.top - 76;
+          if (over > 0 && room > 0) window.scrollBy({ top: Math.min(over, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+      });
     }
-    f.classList.add('swap'); inf.classList.add('swap');
+    card.classList.add('swap');
     var big = sqSrc(id, true);
-    if (big) { var im = new Image(); im.onload = im.onerror = function () { setTimeout(swap, 120); }; im.src = big; setTimeout(swap, 450); } else setTimeout(swap, 160);
+    if (big && !LOWRES[id]) { var im = new Image(); im.onload = im.onerror = function () { setTimeout(swap, 90); }; im.src = big; setTimeout(swap, 420); } else setTimeout(swap, 140);
   }
   /* ================= surah wheel ================= */
   function surahCounts() {
@@ -2139,7 +2172,7 @@
       if ((b = t.closest('[data-act=ax-retry]'))) { renderArchive(); return; }
       if ((b = t.closest('[data-album]'))) { e.preventDefault(); go('#/album/' + b.dataset.album); return; }
       if ((b = t.closest('[data-im-tab]'))) { S.imGroupAuto = false; renderArcade(b.dataset.imTab); return; }
-      if ((b = t.closest('[data-pp]'))) { ppPick(b.dataset.pp); return; }
+      if ((b = t.closest('[data-imx]'))) { if (b.getAttribute('aria-selected') !== 'true') imxPick(b.dataset.imx); return; }
       if ((b = t.closest('[data-mu-play]'))) { if (b.classList.contains('playing') && !audio.paused) { audio.pause(); } else if (b.classList.contains('playing')) { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () { }); } else playMu(b.dataset.muPlay); return; }
       if ((b = t.closest('[data-coll]'))) { openLibrary({ coll: b.dataset.coll }); return; }
       if ((b = t.closest('[data-surah]'))) { openLibrary({ surah: +b.dataset.surah }); return; }

@@ -128,7 +128,7 @@
         </div>
         <div class="im-tabs rv" role="group" aria-label="Show imams of"><button class="chip" data-im-tab="mk" aria-pressed="true">Makkah <span class="n">10</span></button><button class="chip" data-im-tab="md" aria-pressed="false">Madinah <span class="n">11</span></button><button class="chip" data-im-tab="former" aria-pressed="false">Earlier imams <span class="n">11</span></button></div>
       </div>
-      <div class="pp rv" id="imPP"></div>
+      <div class="imx rv" id="imx"></div>
       <div class="sec-foot"><span id="imNote"></span><a class="btn ghost sm" href="#/imams">All imams <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
   </section>

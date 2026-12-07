@@ -17,7 +17,7 @@ with sync_playwright() as p:
                 pg.evaluate("h=>{location.hash=h}", r); pg.wait_for_timeout(1300)
                 res = pg.evaluate("""()=>{const W=innerWidth; const sw=document.documentElement.scrollWidth;
                   const pg=document.querySelector('.page.on'); let off=[];
-                  if(pg){ pg.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect(); if(r.width>0 && r.right>W+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.track,.ll-years,.ip-mates,.lr-chips,.wv-chips,.im-tabs,.ax-tabs,.ip-years,.ll-surahs,.svs,.chips,.lr-facets-wrap,.reel,.vlist,.yr-in,.sv-cards,.vw,.pp-cast')) off.push((e.className||e.tagName).toString().slice(0,40)+':'+Math.round(r.right)); }); }
+                  if(pg){ pg.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect(); if(r.width>0 && r.right>W+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.track,.ll-years,.ip-mates,.lr-chips,.wv-chips,.im-tabs,.ax-tabs,.ip-years,.ll-surahs,.svs,.chips,.lr-facets-wrap,.reel,.vlist,.yr-in,.sv-cards,.vw,.imx-strip')) off.push((e.className||e.tagName).toString().slice(0,40)+':'+Math.round(r.right)); }); }
                   return {sw, W, page: document.body.dataset.page, off: off.slice(0,4)} }""")
                 bad = res['sw'] > res['W'] + 1 or res['off']
                 if bad: print(w, theme, r, res)
