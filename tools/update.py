@@ -128,7 +128,8 @@ def main():
         if not (r['c'] and r['p'] and r['d'] and r['parts']) or r['d'] < since: continue
         rid = '%s-%s-%s' % (r['c'], r['d'], r['p']) + ('-n%d' % r['night'] if r['night'] else '')
         if rid in byid:
-            if r['yt'] and not byid[rid].get('yt'): byid[rid]['yt'] = r['yt']; ytset += 1
+            if r['yt'] and byid[rid].get('yt') != r['yt']:  # the post names the video; when Haramain Info replaces a video, follow the post
+                byid[rid]['yt'] = r['yt']; byid[rid].pop('v', None); byid[rid].pop('tb', None); ytset += 1
             continue
         o = to_record(r, byid); byid[o['id']] = o; recs.append(o); added += 1
         print('added', o['id'])

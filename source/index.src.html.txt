@@ -197,17 +197,21 @@
         <div class="sv-list" id="svList" role="tablist" aria-label="Haramain services" aria-orientation="vertical"></div>
         <div class="sv-panel" id="svPanel" role="tabpanel"></div>
       </div>
+      <div class="sv-cards" id="svCards" aria-label="Haramain services"></div>
+      <div class="sv-dots" id="svDots" aria-label="Choose a service"></div>
     </div>
   </section>
   <section class="band sponsors tone-paper" id="sponsors" aria-labelledby="sp-h">
     <div class="wrap">
-      <div class="sp-body">
-        <div class="sp-text"><p class="kicker">Supported by <span class="ar" lang="ar">الرعاة</span></p><h2 id="sp-h">Thank you to our sponsors</h2><p>Every recording here is free to listen to. If your organisation would like to support Haramain Info, write to us.</p><a class="btn ghost sm" href="mailto:support@haramain.com?subject=Sponsoring%20Haramain%20Info">Sponsor Haramain Info</a></div>
-        <div class="sp-grid">
-          <a class="sp" href="https://haramain.gifts" target="_blank" rel="noopener sponsored"><img src="img/sponsors/perfumes.jpg" alt="Haramain Gifts perfumes" loading="lazy" decoding="async"></a>
-          <a class="sp" href="https://qurbani.haramain.com" target="_blank" rel="noopener sponsored"><img src="img/sponsors/qurbani.jpg" alt="Qurbani in Makkah with Haramain" loading="lazy" decoding="async"></a>
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">Supported by <span class="ar" lang="ar">الرعاة</span></p>
+          <h2 class="h split" id="sp-h">Thank you to our sponsors</h2>
+          <p class="lede rv">Every recording here is free to listen to. If your organisation would like to support Haramain Info, write to us.</p>
         </div>
+        <a class="btn ghost rv" href="mailto:support@haramain.com?subject=Sponsoring%20Haramain%20Info">Become a sponsor <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
+      <div class="sp-grid rv" id="spGrid"></div>
     </div>
   </section>
 </div>
@@ -359,7 +363,7 @@
         <button class="icon-btn" data-act="fwd15" aria-label="Forward 15 seconds"><svg class="i" aria-hidden="true"><use href="#i-f15"/></svg></button>
         <button class="icon-btn" data-act="next" aria-label="Next"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
       </div>
-      <div class="np-extra"><button class="chip" data-act="queue" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg>Up next</button><button class="chip" data-act="sleep">Sleep timer</button><span id="npLinks" style="display:contents"></span></div>
+      <div class="np-extra"><button class="chip" data-act="queue" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-queue"/></svg><span>Up next</span></button><button class="chip" data-act="sleep" aria-label="Sleep timer"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span class="lg">Sleep timer</span><span class="sm">Sleep</span></button><span id="npLinks" style="display:contents"></span></div>
       <p class="np-note" id="npNote"></p>
       <div class="queue" id="npQueue" hidden></div>
     </div>

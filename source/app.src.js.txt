@@ -190,20 +190,30 @@
     for (var i = 0; i < n; i++) { var v = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-'.indexOf(pk.charAt(Math.floor(i * step))); out += '<i style="height:' + Math.max(8, Math.round(v / 63 * 100)) + '%"></i>'; }
     return out;
   }
+  function latestPrayer(c) { // the newest prayer for this mosque: its audio post, or its video when that came first
+    var a = latestFor(c), v = vidList(c)[0];
+    if (!v) return a; if (!a || v === a) return v;
+    if (v.d !== a.d) return v.d > a.d ? v : a;
+    return (PORDER[v.p] || 0) > (PORDER[a.p] || 0) ? v : a;
+  }
   function renderLatest() {
-    var r = latestFor(S.city), el = $('#latest');
+    var r = latestPrayer(S.city), el = $('#latest');
     if (!r) { el.hidden = true; return; }
-    var pi = playable(r)[0], p = r.parts[pi], id0 = p.im || r.im[0];
+    var pl = playable(r), pi = pl.length ? pl[0] : -1, p = pi >= 0 ? r.parts[pi] : null, id0 = (p && p.im) || firstIm(r), vid = !p;
     el.hidden = false;
-    var still = r.yt ? 'https://i.ytimg.com/vi/' + r.yt + '/mqdefault.jpg' : '';
-    el.innerHTML = '<div class="lt-still"' + (still && REMOTE_OK ? ' style="background-image:url(' + still + ')"' : (r.v ? ' style="' + thumbBg(r) + '"' : '')) + '>' +
-      (r.yt ? '<button class="lt-w" data-watch="' + r.id + '" aria-label="Watch the video">' + icon('film') + '<span>Watch</span></button>' : '') +
-      '<span class="lt-av">' + (IM[id0] && IM[id0].full ? '<img src="' + esc(IM[id0].full) + '" alt="">' : avatar(id0)) + '</span></div>' +
+    var mq = r.yt ? (REMOTE_OK ? 'https://i.ytimg.com/vi/' + r.yt + '/mqdefault.jpg' : '') : '', hq = r.yt ? posterUrl(r, true) : '';
+    var who = IM[id0] ? 'Sheikh ' + imName(id0) : whoOf(r), sur = surahText(r, true), dur = vid ? vidDur(r) : (p.t || totalT(r));
+    el.classList.toggle('lt-vid', vid);
+    el.innerHTML = '<div class="lt-still"' + (mq ? ' style="background-image:url(' + mq + ')"' : (r.v ? ' style="' + thumbBg(r) + '"' : '')) + '>' +
+      (hq && (REMOTE_OK || r.v) ? '<img class="lt-hq" src="' + esc(hq) + '" alt="" decoding="async" onload="if(this.naturalWidth<200)this.remove()" onerror="this.remove()">' : '') +
+      (r.yt && !vid ? '<button class="lt-w" data-watch="' + r.id + '" aria-label="Watch the video">' + icon('film') + '<span>Watch</span></button>' : '') +
+      (IM[id0] ? '<span class="lt-av">' + (IM[id0].full ? '<img src="' + esc(IM[id0].full) + '" alt="">' : avatar(id0)) + '</span>' : '') + '</div>' +
       '<div class="meta"><span class="lab"><span class="tag ' + r.c + '">Latest</span>' + esc(recTitle(r)) + ' · ' + esc(fmtDate(r.d)) + '</span>' +
-      '<b>Sheikh ' + esc(imName(id0)) + '</b><span class="sur">' + esc(surahText(r, true)) + '</span></div>' +
-      '<div class="row2"><button class="play-lg" data-play="' + r.id + '" data-pi="' + pi + '" aria-label="Play ' + esc(recTitle(r)) + ', ' + esc(imName(id0)) + '">' + icon('play', 'f') + '</button>' +
-      '<div class="mini-wave" aria-hidden="true">' + waveBars(p.pk, 40) + '</div><span class="rd num">' + ((p.t || totalT(r)) ? fmtT(p.t || totalT(r)) : '') + '</span>' +
-      '</div>';
+      '<b>' + esc(who) + '</b><span class="sur">' + esc(sur || C[r.c].m) + '</span></div>' +
+      '<div class="row2">' + (vid
+        ? '<button class="play-lg" data-watch="' + r.id + '" aria-label="' + esc('Watch ' + recTitle(r) + ', ' + who) + '">' + icon('play', 'f') + '</button><span class="lt-note"><b>Watch the video</b><span>Haramain Recordings on YouTube</span></span>'
+        : '<button class="play-lg" data-play="' + r.id + '" data-pi="' + pi + '" aria-label="Play ' + esc(recTitle(r)) + ', ' + esc(who) + '">' + icon('play', 'f') + '</button><div class="mini-wave" aria-hidden="true">' + waveBars(p.pk, 40) + '</div>') +
+      '<span class="rd num">' + (dur ? fmtT(dur) : '') + '</span></div>';
   }
   function makkahISO() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
   function hijriToday() {
@@ -788,9 +798,9 @@
     var chips = (r.s || []).length ? surahText(r).split(', ').slice(0, 8).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') : (r.st ? '<span class="chip">' + esc(r.st) + '</span>' : '');
     $('#npSur').innerHTML = chips;
     var ext = '';
-    if (r.yt) ext += '<button class="chip" data-watch="' + r.id + '">' + icon('film') + 'Watch the video</button>';
-    ext += '<a class="chip" href="' + esc(mp3Url(p)) + '" target="_blank" rel="noopener">' + icon('down') + 'Full MP3 ' + icon('ext') + '</a>';
-    ext += '<a class="chip" href="' + esc(postUrl(r)) + '" target="_blank" rel="noopener">Post ' + icon('ext') + '</a>';
+    if (r.yt) ext += '<button class="chip" data-watch="' + r.id + '" aria-label="Watch the video">' + icon('film') + '<span class="lg">Watch the video</span><span class="sm">Video</span></button>';
+    ext += '<a class="chip" href="' + esc(mp3Url(p)) + '" target="_blank" rel="noopener" aria-label="Full MP3">' + icon('down') + '<span class="lg">Full MP3</span><span class="sm">MP3</span></a>';
+    ext += '<a class="chip" href="' + esc(postUrl(r)) + '" target="_blank" rel="noopener" aria-label="The post on haramain.info">' + icon('link') + '<span class="lg">Post</span><span class="sm">Post</span></a>';
     $('#npLinks').innerHTML = ext;
     $('#npNote').textContent = REMOTE_OK ? '' : 'Preview: the first two minutes' + (p.t ? ' of ' + fmtT(p.t) : '') + '. The live site streams the full recording.';
     $('#npSpeed').textContent = S.speed + '×';
@@ -924,7 +934,7 @@
   function vcHtml(r) {
     var imId = firstIm(r), wk = wkRange(), old = r.d < wk[0];
     return '<button class="vc" role="listitem" data-vsel="' + r.id + '" aria-label="' + esc(recTitle(r) + ', ' + C[r.c].en + ', ' + fmtDate(r.d, { full: true, y: true }) + ', Sheikh ' + imName(imId) + ', video ' + fmtT(vidDur(r))) + '">' +
-      '<span class="th" style="background-image:url(' + esc(posterUrl(r)) + ')"' + (spriteUrl(r) ? ' data-sb="' + spriteUrl(r) + '"' : '') + '><span class="sp"></span><span class="bar"></span>' + (vidDur(r) ? '<span class="dur">' + fmtT(vidDur(r)) + '</span>' : (r === LIVE.list[0] ? '<span class="dur new">New</span>' : '')) + '</span>' +
+      '<span class="th" style="background-image:url(' + esc(posterUrl(r)) + ')"' + (spriteUrl(r) ? ' data-sb="' + spriteUrl(r) + '"' : '') + '>' + (posterUrl(r, true) !== posterUrl(r) ? '<img class="hq" src="' + esc(posterUrl(r, true)) + '" alt="" loading="lazy" decoding="async" onload="if(this.naturalWidth<200)this.remove()" onerror="this.remove()">' : '') + '<span class="sp"></span><span class="bar"></span>' + (vidDur(r) ? '<span class="dur">' + fmtT(vidDur(r)) + '</span>' : (r === LIVE.list[0] ? '<span class="dur new">New</span>' : '')) + '</span>' +
       '<span class="tx"><b>' + esc(recTitle(r)) + ' · ' + esc(fmtDate(r.d, { wd: !old, y: old })) + '</b><span class="im">' + esc(whoOf(r)) + '</span><span>' + esc(surahText(r, true) || C[r.c].m) + '</span></span></button>';
   }
   function renderWatch() {
@@ -1347,7 +1357,7 @@
   function loadLive() {
     fetch('data/live.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.videos) return;
-      LIVE.raw = j; applyLive(); renderWatch(); liveStamp(); if (PG.cur === 'watch') wvRender();
+      LIVE.raw = j; applyLive(); renderWatch(); renderLatest(); liveStamp(); if (PG.cur === 'watch') wvRender();
     }).catch(function () { });
   }
   function applyLive() {
@@ -1412,7 +1422,7 @@
     $('#npWho').innerHTML = esc(col.k === 'adhan' ? p.l : axTitle(col)) + (ar ? '<span class="nk" lang="ar">' + esc(ar) + '</span>' : '');
     $('#npWhen').textContent = axSub(col) + ' · from the archive';
     $('#npSur').innerHTML = p.n ? '<span class="chip">Surah ' + p.n + ' of 114</span>' : '';
-    $('#npLinks').innerHTML = '<button class="chip" data-album="' + esc(col.id) + '">' + icon('queue') + 'Open the album</button>';
+    $('#npLinks').innerHTML = '<button class="chip" data-album="' + esc(col.id) + '" aria-label="Open the album">' + icon('grid') + '<span class="lg">Open the album</span><span class="sm">Album</span></button>';
     $('#npNote').textContent = '';
     $('#npSpeed').textContent = S.speed + '×';
     renderQueue(); markPlaying(); S.peaks = null; drawWave();
@@ -1577,8 +1587,8 @@
   PAGE.services = function () {
     var host = $('#svPage'); if (!host || host.dataset.done) return; host.dataset.done = '1';
     host.innerHTML = '<div class="svp-list">' + SV.map(function (x, i) {
-      return '<section class="svp' + (i % 2 ? ' alt' : '') + '"><div class="svp-art" aria-hidden="true"><span class="sv-num num">' + pad(i + 1) + '</span><svg viewBox="0 0 420 300">' + SVART[i] + '</svg></div>' +
-        '<div class="svp-copy"><span class="sv-k">' + esc(x.k) + '</span><h2>' + esc(x.t) + '</h2><p>' + esc(x.d) + '</p><div class="sv-acts"><a class="btn gold" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.a) + ' ' + icon('ext') + '</a>' +
+      return '<section class="svp' + (i % 2 ? ' alt' : '') + '"><div class="svp-art" aria-hidden="true"><span class="sv-num num">' + pad(i + 1) + '</span><svg viewBox="0 0 420 300">' + SVART[i] + '</svg>' + (x.w ? '<span class="sv-w">' + esc(x.w) + '</span>' : '') + '</div>' +
+        '<div class="svp-copy"><span class="sv-k">' + esc(x.k) + '</span><h2>' + esc(x.t) + '</h2><p>' + esc(x.d) + '</p>' + (x.f ? '<ul class="sv-f">' + x.f.map(function (f) { return '<li>' + CHECK + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>' : '') + '<div class="sv-acts"><a class="btn gold" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.a) + ' ' + icon('ext') + '</a>' +
         (x.x ? '<a class="btn ghost" href="' + esc(x.x[1]) + '" target="_blank" rel="noopener">' + esc(x.x[0]) + ' ' + icon('ext') + '</a>' : '<span class="sv-url">' + esc(x.l) + '</span>') + '</div></div></section>';
     }).join('') + '</div><section class="svp-cta"><h2>Questions about a service?</h2><p>Write to the Haramain team and they will help you choose.</p><a class="btn gold" href="mailto:support@haramain.com">support@haramain.com</a></section>';
   };
@@ -1683,13 +1693,19 @@
   }
 
   /* ================= haramain services: an index with a stage ================= */
-  var SV = [
-    { k: 'Haramain Move', t: 'Private transport', d: 'Airport pickups, trips between Makkah, Madinah and Jeddah, and group travel for Umrah and Hajj.', u: 'https://move.haramain.com', l: 'move.haramain.com', a: 'Book a ride' },
-    { k: 'Haramain Assist', t: 'Electric wheelchairs', d: 'Premium electric wheelchairs delivered to your hotel in Makkah or Madinah.', u: 'https://assist.haramain.com', l: 'assist.haramain.com', a: 'Rent a wheelchair' },
-    { k: 'Umrah Badal', t: 'Umrah on someone’s behalf', d: 'Qualified people perform Umrah for those who cannot travel to perform it themselves.', u: 'https://umrah.haramain.com', l: 'umrah.haramain.com', a: 'Arrange an Umrah' },
-    { k: 'Haramain Gifts', t: 'Give to pilgrims', d: 'Foldable chairs, umbrellas, prayer mats and Qurans, handed out to pilgrims in the Haramain.', u: 'https://haramain.gifts', l: 'haramain.gifts', a: 'Choose a gift' },
-    { k: 'Qurbani', t: 'Zabiha in Makkah', d: 'Hajj, Eid al-Adha, Dum and Sadaqah, arranged online from anywhere, with photos when it is done.', u: 'https://qurbani.haramain.com/products/goat-sheep-and-camel-qurbani-sadaqah-jariyah', l: 'qurbani.haramain.com', a: 'Arrange a Qurbani' },
-    { k: 'The Haramain app', t: 'Your guide in your pocket', d: 'The Haramain app for your journey, and the 3D Umrah guide at guide.haramain.com.', u: 'https://www.haramain.com/app', l: 'haramain.com/app', a: 'Get the app', x: ['3D Umrah guide', 'https://guide.haramain.com/'] }
+  var SV = [ // wording from haramain.com/services and the service sites; nothing added
+    { k: 'Haramain Move', t: 'Private transport', d: 'Private, fixed-fare transfers for Umrah and Hajj: airport pickups, trips between the cities and group travel.', u: 'https://move.haramain.com', l: 'move.haramain.com', a: 'Book a ride', w: 'Makkah · Madinah · Jeddah · Taif',
+      f: ['Airport and train station pickups', 'Makkah to Madinah, direct or via Badr', 'Ziyarah in Madinah', 'From a sedan to a 45-seat coach'] },
+    { k: 'Haramain Assist', t: 'Electric wheelchairs', d: 'Electric wheelchairs for pilgrims, delivered to your hotel in Makkah or Madinah.', u: 'https://assist.haramain.com', l: 'assist.haramain.com', a: 'Rent a wheelchair', w: 'Makkah · Madinah',
+      f: ['Electric wheelchair rental', 'Delivered to your hotel'] },
+    { k: 'Umrah Badal', t: 'Umrah on someone’s behalf', d: 'Qualified people perform Umrah on behalf of those who are unable to perform it themselves.', u: 'https://umrah.haramain.com', l: 'umrah.haramain.com', a: 'Arrange an Umrah', w: 'Makkah',
+      f: ['Performed by qualified people', 'For those unable to go themselves'] },
+    { k: 'Haramain Gifts', t: 'Give to pilgrims', d: 'Gifts handed out to pilgrims in the Haramain, for comfort and for worship.', u: 'https://haramain.gifts', l: 'haramain.gifts', a: 'Choose a gift', w: 'Makkah · Madinah',
+      f: ['Foldable chairs to rest', 'Umbrellas for shade', 'Prayer mats for Salah', 'Qurans'] },
+    { k: 'Qurbani', t: 'Zabiha in Makkah', d: 'Sacrifice handled in Makkah and arranged online from anywhere, with live images and updates.', u: 'https://qurbani.haramain.com/products/goat-sheep-and-camel-qurbani-sadaqah-jariyah', l: 'qurbani.haramain.com', a: 'Arrange a Qurbani', w: 'Makkah',
+      f: ['Hajj Zabiha', 'Eid al-Adha Zabiha', 'Dum Zabiha', 'Sadaqah Zabiha'] },
+    { k: 'The Haramain app', t: 'Your guide in your pocket', d: 'The Haramain app for your journey, and the 3D Umrah guide at guide.haramain.com.', u: 'https://www.haramain.com/app', l: 'haramain.com/app', a: 'Get the app', x: ['3D Umrah guide', 'https://guide.haramain.com/'], w: 'Everywhere',
+      f: ['The Haramain app', '3D Umrah guide'] }
   ];
   var SVART = [
     '<path d="M60 230h300M90 230c20-40 60-62 120-62s100 22 120 62"/><path d="M118 205l18-34c4-8 12-12 20-12h108c8 0 16 4 20 12l18 34"/><path d="M96 205h228v24H96z"/><circle cx="140" cy="232" r="17"/><circle cx="280" cy="232" r="17"/><path d="M150 186h120"/><path d="M300 80v88M290 168V96h20v72M296 96l4-24 4 24M300 72v-16"/><circle cx="300" cy="104" r="5"/><path d="M40 168h60M330 168h50"/>',
@@ -1700,20 +1716,44 @@
     '<rect x="150" y="50" width="120" height="216" rx="22"/><path d="M196 66h28"/><path d="M180 200v-50c0-22 14-36 30-44 16 8 30 22 30 44v50z"/><path d="M168 230h84"/><path d="M290 120l40-18 40 18v46l-40 18-40-18z" opacity=".7"/><path d="M290 120l40 18 40-18M330 138v46" opacity=".7"/>'
   ];
   var SVS = { i: 0, t: 0, paused: false, seen: false };
+  var CHECK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3 2.9 6.6-7"/></svg>';
+  function svBody(x, i, h) { // one service: artwork, then the words, the details and the way in
+    return '<div class="sv-art" aria-hidden="true"><span class="sv-num num">' + pad(i + 1) + '</span><svg viewBox="0 0 420 300">' + SVART[i] + '</svg>' + (x.w ? '<span class="sv-w">' + esc(x.w) + '</span>' : '') + '</div>' +
+      '<div class="sv-copy"><span class="sv-k">' + esc(x.k) + '</span><' + h + ' class="sv-t">' + esc(x.t) + '</' + h + '><p>' + esc(x.d) + '</p>' +
+      (x.f ? '<ul class="sv-f">' + x.f.map(function (f) { return '<li>' + CHECK + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>' : '') +
+      '<div class="sv-acts"><a class="btn gold" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.a) + ' ' + icon('ext') + '</a>' +
+      (x.x ? '<a class="btn ghost" href="' + esc(x.x[1]) + '" target="_blank" rel="noopener">' + esc(x.x[0]) + ' ' + icon('ext') + '</a>' : '<span class="sv-url">' + esc(x.l) + '</span>') + '</div></div>';
+  }
+  var SPONSORS = [ // to add a sponsor: one line here and a square image in img/sponsors/
+    { n: 'Haramain Gifts', l: 'haramain.gifts', img: 'img/sponsors/perfumes.jpg', alt: 'Haramain Gifts perfumes', u: 'https://haramain.gifts' },
+    { n: 'Qurbani in Makkah', l: 'qurbani.haramain.com', img: 'img/sponsors/qurbani.jpg', alt: 'Qurbani in Makkah with Haramain', u: 'https://qurbani.haramain.com' }
+  ];
+  function renderSponsors() {
+    var g = $('#spGrid'); if (!g) return;
+    var open = (4 - SPONSORS.length % 4) % 4; // the rest of the row is kept for the next sponsors
+    g.innerHTML = SPONSORS.map(function (x) {
+      return '<a class="spc" href="' + esc(x.u) + '" target="_blank" rel="noopener sponsored"><span class="spc-img"><img src="' + esc(x.img) + '" alt="' + esc(x.alt || x.n) + '" loading="lazy" decoding="async"></span><span class="spc-b"><b>' + esc(x.n) + '</b><small>' + esc(x.l) + ' ' + icon('ext') + '</small></span></a>';
+    }).join('') +
+      '<a class="spc spc-open" style="--span:' + (open || 4) + '" href="mailto:support@haramain.com?subject=Sponsoring%20Haramain%20Info"><span class="spc-plus" aria-hidden="true">+</span><span class="spc-o"><small>Sponsor Haramain Info</small><b>Your organisation here</b><span>Put your banner beside the prayers of the Haramain. Write to support@haramain.com.</span></span><span class="btn gold sm">Write to us ' + icon('arrow') + '</span></a>';
+  }
   function renderServices() {
-    var list = $('#svList'), stage = $('#svStage'); if (!list) return;
+    var list = $('#svList'); if (!list) return;
     list.innerHTML = SV.map(function (x, i) {
       return '<button class="sv-i" role="tab" id="svt' + i + '" aria-controls="svPanel" aria-selected="' + (i === SVS.i) + '" data-sv="' + i + '"><span class="n num">' + pad(i + 1) + '</span><span class="tt"><b>' + esc(x.t) + '</b><small>' + esc(x.k) + '</small></span><span class="bar"><i></i></span></button>';
     }).join('');
+    var cards = $('#svCards');
+    if (cards) {
+      cards.innerHTML = SV.map(function (x, i) { return '<article class="sv-card" aria-label="' + esc(x.t + ', ' + x.k) + '">' + svBody(x, i, 'h3') + '</article>'; }).join('');
+      var dots = $('#svDots');
+      if (dots) dots.innerHTML = SV.map(function (x, i) { return '<button data-svdot="' + i + '" aria-label="' + esc(x.t) + '"' + (i ? '' : ' aria-current="true"') + '></button>'; }).join('');
+    }
     svShow(SVS.i, true);
   }
   function svShow(i, instant) {
     SVS.i = (i + SV.length) % SV.length; var x = SV[SVS.i], p = $('#svPanel');
     $$('#svList .sv-i').forEach(function (b, k) { b.setAttribute('aria-selected', String(k === SVS.i)); b.classList.remove('run'); });
     p.setAttribute('aria-labelledby', 'svt' + SVS.i);
-    p.innerHTML = '<div class="sv-art" aria-hidden="true"><span class="sv-num num">' + pad(SVS.i + 1) + '</span><svg viewBox="0 0 420 300">' + SVART[SVS.i] + '</svg></div>' +
-      '<div class="sv-copy"><span class="sv-k">' + esc(x.k) + '</span><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="sv-acts"><a class="btn gold" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.a) + ' ' + icon('ext') + '</a>' +
-      (x.x ? '<a class="btn ghost" href="' + esc(x.x[1]) + '" target="_blank" rel="noopener">' + esc(x.x[0]) + ' ' + icon('ext') + '</a>' : '<span class="sv-url">' + esc(x.l) + '</span>') + '</div></div>';
+    p.innerHTML = svBody(x, SVS.i, 'h3');
     if (!instant && !RM) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); }
     svTimer();
   }
@@ -1729,6 +1769,15 @@
     var sec = $('#services'), list = $('#svList'); if (!sec) return;
     renderServices();
     list.addEventListener('click', function (e) { var b = e.target.closest('[data-sv]'); if (b) { SVS.paused = true; svShow(+b.dataset.sv); } });
+    var cards = $('#svCards'), dots = $('#svDots');
+    if (cards && dots) {
+      var cur = 0, step = function () { var c = cards.firstElementChild; return c ? c.offsetWidth + parseFloat(getComputedStyle(cards).columnGap || 12) : 1; };
+      cards.addEventListener('scroll', function () {
+        var k = clamp(Math.round(cards.scrollLeft / step()), 0, SV.length - 1); if (k === cur) return; cur = k;
+        $$('button', dots).forEach(function (d, j) { if (j === k) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      }, { passive: true });
+      dots.addEventListener('click', function (e) { var d = e.target.closest('[data-svdot]'); if (d) cards.scrollTo({ left: +d.dataset.svdot * step(), behavior: RM ? 'auto' : 'smooth' }); });
+    }
     list.addEventListener('keydown', function (e) {
       var d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
       e.preventDefault(); SVS.paused = true; svShow(SVS.i + d); $$('#svList .sv-i')[SVS.i].focus();
@@ -1836,7 +1885,7 @@
       var d = m[3] + '-' + ('0' + MO[m[2].toLowerCase()]).slice(-2) + '-' + ('0' + m[1]).slice(-2), id = c + '-' + d + '-' + p;
       var html = (e.content && e.content.$t) || '', parts = [], re = /href=["']([^"']+\.mp3)["']/g, x;
       var ex = S.byId.get(id);
-      if (ex) { var yv = (html.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/) || [])[1]; if (yv && !ex.yt) { ex.yt = yv; added++; } return; } // a known prayer whose video was posted since
+      if (ex) { var yv = (html.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/) || [])[1]; if (yv && ex.yt !== yv) { ex.yt = yv; delete ex.v; delete ex.tb; added++; } return; } // the post names the prayer's video: new, or replaced by Haramain Info
       while ((x = re.exec(html))) { var u = x[1].replace('http://', 'https://'); if (!parts.some(function (q) { return q.u === u; })) parts.push({ u: u, im: findIm(u.split('/').pop()) || findIm(html.replace(/<[^>]+>/g, ' ')), l: '' }); }
       if (!parts.length) return;
       var yt = (html.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{6,})/) || [])[1];
@@ -2225,7 +2274,7 @@
     FLOWS.im = Flow({ track: '#track', prev: '#arcPrev', next: '#arcNext', count: '#arcCount' });
     FLOWS.mu = Flow({ track: '#muTrack', prev: '#muPrev', next: '#muNext', count: '#muCount', k: .84, km: .68, vis: 6.6, side: .5, fade: .16 });
     renderLatest(); renderWeek(); renderWatch(); renderArcade(S.city); renderMuFlow('mk'); renderColl(); renderAxEntry();
-    bind(); bindServices(); bindWheel(); bindLib(); bindWave(); bindAudio(); bindWatch();
+    bind(); renderSponsors(); bindServices(); bindWheel(); bindLib(); bindWave(); bindAudio(); bindWatch();
     tickClock(); setInterval(tickClock, 15000);
     if (window.HScene && HScene.init($('#gl'), { city: S.city, still: RM, mode: curMode() })) { sceneCheck(); }
     else { $('#gl').style.display = 'none'; }
