@@ -1854,3 +1854,4 @@ div.muc{opacity:.85}
   .np-extra .chip{display:inline-flex;vertical-align:middle;margin:0 3px}
   .np-note{margin-top:6px}
 }
+@media (max-width:860px){.np-body{padding-bottom:calc(18px + var(--safe-b))}}
