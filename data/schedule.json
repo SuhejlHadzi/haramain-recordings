@@ -1,0 +1,54 @@
+{
+ "note": "This week's imams, from Haramain Info's weekly schedule posts (source: @moathemam). Replace every Saturday with the new week.",
+ "from": "2026-12-13",
+ "to": "2026-12-19",
+ "hijri": "4–10 Rajab 1448",
+ "mk": {
+  "fajr": [
+   "muaiqly",
+   "baleelah"
+  ],
+  "dhuhr": [
+   "khayyat-usama",
+   "shamsaan"
+  ],
+  "asr": [
+   "binhumaid",
+   "muaiqly"
+  ],
+  "maghrib": [
+   "baleelah",
+   "shamsaan"
+  ],
+  "isha": [
+   "shamsaan",
+   "baleelah"
+  ]
+ },
+ "md": {
+  "fajr": [
+   "buayjan",
+   "muhanna"
+  ],
+  "dhuhr": [
+   "budair",
+   "quraafi"
+  ],
+  "asr": [
+   "muhanna",
+   "budair"
+  ],
+  "maghrib": [
+   "hudhaify-ahmad",
+   "buayjan"
+  ],
+  "isha": [
+   "quraafi",
+   "hudhaify-ahmad"
+  ]
+ },
+ "img": {
+  "mk": "img/schedule/haram.jpg",
+  "md": "img/schedule/nabawi.jpg"
+ }
+}

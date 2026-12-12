@@ -1,0 +1,39 @@
+from math import *
+def fixa(a): return a - 360 * floor(a / 360)
+def fixh(h): return h - 24 * floor(h / 24)
+def dsin(d): return sin(radians(d))
+def dcos(d): return cos(radians(d))
+def dtan(d): return tan(radians(d))
+def darcsin(x): return degrees(asin(x))
+def darccos(x): return degrees(acos(max(-1, min(1, x))))
+def darctan2(y, x): return degrees(atan2(y, x))
+def darccot(x): return degrees(atan(1 / x))
+def julian(y, m, d):
+    if m <= 2: y -= 1; m += 12
+    A = floor(y / 100); B = 2 - A + floor(A / 4)
+    return floor(365.25 * (y + 4716)) + floor(30.6001 * (m + 1)) + d + B - 1524.5
+def sunpos(jd):
+    D = jd - 2451545.0
+    g = fixa(357.529 + 0.98560028 * D); q = fixa(280.459 + 0.98564736 * D)
+    L = fixa(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g))
+    e = 23.439 - 0.00000036 * D
+    RA = darctan2(dcos(e) * dsin(L), dcos(L)) / 15
+    eqt = q / 15 - fixh(RA)
+    decl = darcsin(dsin(e) * dsin(L))
+    return decl, eqt
+def times(y, m, d, lat, lng, tz=3, fajr=18.5, iters=1):
+    jd = julian(y, m, d) - lng / (15 * 24)
+    def mid(t): return fixh(12 - sunpos(jd + t)[1])
+    def ang(a, t, ccw=False):
+        decl = sunpos(jd + t)[0]; noon = mid(t)
+        T = darccos((-dsin(a) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat))) / 15
+        return noon + (-T if ccw else T)
+    def asr(f, t):
+        decl = sunpos(jd + t)[0]; a = -darccot(f + dtan(abs(lat - decl)))
+        return ang(a, t)
+    tt = {'fajr': 5, 'sunrise': 6, 'dhuhr': 12, 'asr': 13, 'sunset': 18}
+    for _ in range(iters):
+        p = {k: v / 24 for k, v in tt.items()}
+        tt = {'fajr': ang(fajr, p['fajr'], True), 'sunrise': ang(0.833, p['sunrise'], True), 'dhuhr': mid(p['dhuhr']), 'asr': asr(1, p['asr']), 'sunset': ang(0.833, p['sunset'])}
+    adj = tz - lng / 15
+    return {k: (v + adj) * 60 for k, v in tt.items()}  # minutes after midnight, unrounded

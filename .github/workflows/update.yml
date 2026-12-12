@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "haramain-updater"
           git config user.email "actions@users.noreply.github.com"
-          git add data/recordings.json data/live.json
+          git add data/recordings.json data/live.json data/videos.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Update recordings and videos"
           git push

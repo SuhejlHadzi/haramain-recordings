@@ -102,7 +102,14 @@ for e in E:
     if any(x.startswith('pics') for x in k) or (not parts and not r['yt']):
         imgs = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', e['content'])[:24]
         imgs = [i.replace('http://', 'https://') for i in imgs if 'blogger' in i or 'bp.blogspot' in i or 'googleusercontent' in i]
-    if not parts and not r['yt'] and not imgs: stats['empty'] += 1; continue
+    ae = None  # some years (2021 above all) embedded the prayer videos from archive.org instead of YouTube
+    if not r['yt']:
+        m_v = re.search(r'youtube\.com/v/([\w-]{11})', e['content'])  # the old <object> embeds of 2010-11
+        if m_v: r['yt'] = m_v.group(1)
+    if not r['yt']:
+        m_ae = re.search(r'archive\.org/embed/([A-Za-z0-9._-]+)', e['content'])
+        if m_ae: ae = m_ae.group(1)
+    if not parts and not r['yt'] and not ae and not imgs: stats['empty'] += 1; continue
     d = r['d'] or e['pub'][:10]
     if d[:4] < '2006' or d[:4] > '2026': d = e['pub'][:10]
     try:
@@ -118,6 +125,7 @@ for e in E:
     rec = {'id': 'h' + hashlib.md5(post.encode()).hexdigest()[:9], 'c': r['c'], 'p': p, 'd': d, 'h': hh, 'im': ims, 's': r['s'], 'parts': parts, 'post': post}
     if r['night']: rec['n'] = r['night']
     if r['yt']: rec['yt'] = r['yt']
+    elif ae: rec['ae'] = ae
     if k: rec['k'] = k
     if imgs: rec['img'] = imgs
     std = p in ('fajr', 'maghrib', 'isha', 'asr', 'jumuah', 'taraweeh', 'tahajjud', 'eid', 'istisqa') and r['c']
@@ -133,6 +141,9 @@ for y, L in out.items():
         for c in r.get('k', []): idx['cats'][c] += 1
         for i in r['im']: idx['imams'][i][y] += 1
         idx['kinds'][r['p'] or '-'] += 1
+    # videos per year, and per mosque/prayer, so the watch page can page through every year without loading them all
+    vk = collections.Counter((r['c'] or 'x') + '.' + (r['p'] or 'other') for r in L if r.get('yt') or r.get('ae'))
+    if vk: idx.setdefault('vy', {})[y] = sum(vk.values()); idx.setdefault('vk', {})[y] = dict(vk)
 json.dump(idx, open('/home/claude/site/data/y/index.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(stats, 'dropped', dropped, sorted(idx['years'].items()), idx['kinds'].most_common(20))
 print(sorted(idx['cats'].items()))

@@ -66,7 +66,7 @@
 <div class="page on" id="pg-home" data-page="home">
   <section class="hero" id="listen" aria-label="Listen to the Haramain">
     <div class="hero-copy">
-      <a class="eyebrow" id="liveLink" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span id="liveTxt">Watch live from Masjid al-Haram</span><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a>
+      <a class="eyebrow" id="liveLink" href="#watch-live-mk"><span class="live-dot" aria-hidden="true"></span><span id="liveTxt">Watch live from Masjid al-Haram</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <h1 style="margin:0"><span class="sr">Haramain Info recordings: the prayers of </span><span class="city-word" id="cityWord"></span></h1>
       <div class="mosque"><span class="ar" id="mosqueAr" lang="ar"></span><span class="en" id="mosqueEn"></span></div>
       <p class="lead">Fajr, Maghrib and Isha every day, Jumuʿah every Friday, and Taraweeh, Tahajjud and Eid in their season, free to listen.</p>
@@ -79,8 +79,26 @@
       <article class="latest" id="latest" aria-label="Latest recording"></article>
     </div>
     <div class="hero-foot">
-      <div class="clock"><span>Makkah &amp; Madinah <b class="num" id="clk">--:--</b></span><span id="hij"></span></div>
-      <a class="scroll-cue" href="#week" data-scroll="week"><i aria-hidden="true"></i>This week</a>
+      <div class="clock"><span>Makkah &amp; Madinah <b class="num" id="clk">--:--</b></span><span id="hij"></span><a class="pt-next" id="ptNext" href="#today" data-scroll="today" aria-label="Next prayer"></a></div>
+      <a class="scroll-cue" href="#today" data-scroll="today"><i aria-hidden="true"></i>Today</a>
+    </div>
+  </section>
+  <section class="band today tone-night" id="today" aria-labelledby="td-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="kicker rv">Prayer times and live <span class="ar" lang="ar">مواقيت الصلاة</span></p>
+          <h2 class="h split" id="td-h">Today at the Haramain</h2>
+        </div>
+        <div class="week-tabs rv" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div>
+      </div>
+      <div class="td-grid rv">
+        <div class="td-times" id="tdTimes"></div>
+        <div class="td-side">
+          <a class="td-live" id="tdLive" href="#watch-live-mk"></a>
+          <div class="td-sched" id="tdSched" hidden></div>
+        </div>
+      </div>
     </div>
   </section>
   <section class="band week tone-paper" id="week" aria-labelledby="week-h">
@@ -105,7 +123,7 @@
           <h2 class="h split" id="wa-h">Watch the prayers</h2>
           <p class="lede rv">Every prayer posted to the <a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">Haramain Recordings</a> channel, newest first.</p>
         </div>
-        <div class="watch-ctl rv"><a class="live-pill" id="watchLive" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><b>Makkah live</b><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><div class="week-tabs" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div></div>
+        <div class="watch-ctl rv"><a class="live-pill" id="watchLive" href="#watch-live-mk"><span class="live-dot" aria-hidden="true"></span><b>Makkah live</b></a><div class="week-tabs" role="group" aria-label="Mosque"><button class="chip" data-city-btn="mk" aria-pressed="true">Makkah</button><button class="chip" data-city-btn="md" aria-pressed="false">Madinah</button></div></div>
       </div>
       <div class="cinema rv">
         <div class="screen" id="screen" aria-live="polite"></div>
@@ -138,9 +156,9 @@
         <div>
           <p class="kicker rv">The muadhins <span class="ar" lang="ar">المؤذنون</span></p>
           <h2 class="h split" id="mu-h">The voices of the adhan</h2>
-          <p class="lede rv">Twenty-three muadhins call the adhan at Masjid al-Haram and seventeen at the Prophet’s Mosque. Tap one to hear his adhan.</p>
+          <p class="lede rv">Twenty-two muadhins call the adhan at Masjid al-Haram and twenty at the Prophet’s Mosque. Tap one to hear his adhan, or watch it.</p>
         </div>
-        <div class="im-tabs rv" role="group" aria-label="Show muadhins of"><button class="chip" data-mu-tab="mk" aria-pressed="true">Makkah <span class="n">23</span></button><button class="chip" data-mu-tab="md" aria-pressed="false">Madinah <span class="n">17</span></button></div>
+        <div class="im-tabs rv" role="group" aria-label="Show muadhins of"><button class="chip" data-mu-tab="mk" aria-pressed="true">Makkah <span class="n">22</span></button><button class="chip" data-mu-tab="md" aria-pressed="false">Madinah <span class="n">20</span></button></div>
       </div>
       <div class="vw rv" id="muWall" role="group" aria-label="Muadhins"></div>
       <div class="sec-foot"><span id="muNote"></span><a class="btn ghost sm" href="#/muadhins">All muadhins <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
@@ -222,15 +240,17 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Watch</span></nav>
       <p class="kicker">Prayer videos <span class="ar" lang="ar">مرئيات الصلوات</span></p>
       <h1 class="ph-t">Watch the prayers</h1>
-      <p class="ph-l">Every prayer posted to the Haramain Recordings channel, newest first, and the live broadcast from both mosques.</p>
-      <div class="ph-a"><a class="live-pill" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><b>Makkah live</b><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a class="live-pill" href="https://www.youtube.com/watch?v=10aUPlTW8wQ" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><b>Madinah live</b><svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a class="btn ghost sm" href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">The channel <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
+      <p class="ph-l">Every prayer video posted on haramain.info since 2006, the Dhuhr, Asr and adhan videos from the channels, and the live broadcast from both mosques. Newest first, a year at a time.</p>
+      <div class="ph-a"><a class="live-pill" href="#watch-live-mk"><span class="live-dot" aria-hidden="true"></span><b>Makkah live</b></a><a class="live-pill" href="#watch-live-md"><span class="live-dot" aria-hidden="true"></span><b>Madinah live</b></a><a class="btn ghost sm" href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">The channel <svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div>
     </div>
   </header>
   <div class="pg-body tone-night">
     <div class="wrap">
       <div class="wv-bar" id="wvBar"></div>
+      <p class="wv-sum num" id="wvSum" aria-live="polite"></p>
       <div id="wvGrid"></div>
-      <div class="vg-foot"><button class="btn ghost sm" id="wvMore" data-act="wv-more" hidden>Show more</button></div>
+      <div id="wvPager"></div>
+      <div class="vg-foot"><button class="btn ghost sm" id="wvMore" hidden>Show more</button></div>
     </div>
   </div>
 </div>
@@ -293,8 +313,8 @@
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Muadhins</span></nav>
       <p class="kicker">The muadhins <span class="ar" lang="ar">المؤذنون</span></p>
       <h1 class="ph-t">The voices of the adhan</h1>
-      <p class="ph-l">The muadhins of Masjid al-Haram and the Prophet’s Mosque. Choose one to hear his adhan from the archive.</p>
-      <div class="ph-a"><div class="im-tabs" role="group" aria-label="Show muadhins of"><button class="chip" data-mup-tab="mk" aria-pressed="true">Masjid al-Haram <span class="n">23</span></button><button class="chip" data-mup-tab="md" aria-pressed="false">The Prophet’s Mosque <span class="n">17</span></button></div><a class="btn ghost sm" href="#/archive?tab=adhan">Every adhan in the archive <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <p class="ph-l">The muadhins of Masjid al-Haram and the Prophet’s Mosque. Choose one to hear his adhan from the archive, or watch it.</p>
+      <div class="ph-a"><div class="im-tabs" role="group" aria-label="Show muadhins of"><button class="chip" data-mup-tab="mk" aria-pressed="true">Masjid al-Haram <span class="n" id="mupNmk"></span></button><button class="chip" data-mup-tab="md" aria-pressed="false">The Prophet’s Mosque <span class="n" id="mupNmd"></span></button></div><a class="btn ghost sm" href="#/archive?tab=adhan">Every adhan in the archive <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
   </header>
   <div class="pg-body">
@@ -336,12 +356,12 @@
     <div>
       <a class="brand" href="#/"><img src="brand/mark.png" alt="" width="34" height="35"><span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span></a>
       <p>Recordings of the prayers at Masjid al-Haram and the Prophet’s Mosque, posted after every recited prayer since 2006.</p>
-      <div class="foot-live"><a class="live-pill" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><b>Makkah live</b></a><a class="live-pill" href="https://www.youtube.com/watch?v=10aUPlTW8wQ" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><b>Madinah live</b></a></div>
+      <div class="foot-live"><a class="live-pill" href="#watch-live-mk"><span class="live-dot" aria-hidden="true"></span><b>Makkah live</b></a><a class="live-pill" href="#watch-live-md"><span class="live-dot" aria-hidden="true"></span><b>Madinah live</b></a></div>
     </div>
     <div><h4>Listen</h4><a href="#/library">Library</a><a href="#/archive">Archive</a><a href="#/watch">Prayer videos</a><a href="#/?to=week">This week</a></div>
     <div><h4>People</h4><a href="#/imams">Imams</a><a href="#/muadhins">Muadhins</a><a href="#/imams?g=former">Earlier imams</a></div>
     <div><h4>Haramain</h4><a href="#/services">Services</a><a href="https://www.haramain.com" target="_blank" rel="noopener">haramain.com</a><a href="https://guide.haramain.com/" target="_blank" rel="noopener">3D Umrah guide</a><a href="https://www.haramain.com/app" target="_blank" rel="noopener">The app</a></div>
-    <div><h4>Haramain Info</h4><a href="#/about">About</a><a href="#/about?to=sponsors">Sponsors</a><a href="https://instagram.com/haramain_info/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">YouTube</a><a href="https://www.snapchat.com/add/haramaininfo" target="_blank" rel="noopener">Snapchat</a><a href="mailto:support@haramain.com">support@haramain.com</a></div>
+    <div><h4>Haramain Info</h4><a href="#/about">About</a><a href="#/about?to=sponsors">Sponsors</a><a href="https://instagram.com/haramain_info/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@Haramain_Recordings" target="_blank" rel="noopener">YouTube</a><a href="https://www.snapchat.com/add/haramaininfo" target="_blank" rel="noopener">Snapchat</a><a href="mailto:support@haramain.com" class="foot-mail">Email us<small>support@haramain.com</small></a></div>
   </div>
   <div class="fine"><span>© 2026 Haramain Info</span><span class="fine-l"><a href="https://www.haramain.info/p/privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a><a href="https://www.haramain.info" target="_blank" rel="noopener">haramain.info</a></span></div>
 </footer>
@@ -399,7 +419,7 @@
 <div class="mini" id="mini" role="region" aria-label="Player" hidden>
   <div class="thumb" id="miniArt"></div>
   <div class="tx"><b id="miniT"></b><span id="miniS"></span></div>
-  <div class="bt"><button class="icon-btn hide-s" data-act="prev" aria-label="Previous"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button class="pp" data-act="toggle" aria-label="Play"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button><button class="icon-btn" data-act="next" aria-label="Next"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button class="icon-btn hide-s" data-act="expand" aria-label="Open the player"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button></div>
+  <div class="bt"><button class="icon-btn hide-s" data-act="prev" aria-label="Previous"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button class="pp" data-act="toggle" aria-label="Play"><svg class="i f" aria-hidden="true"><use href="#i-play"/></svg></button><button class="icon-btn" data-act="next" aria-label="Next"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button class="icon-btn hide-s" data-act="expand" aria-label="Open the player"><svg class="i" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button><button class="icon-btn mini-x" data-act="mini-close" aria-label="Close the player" title="Close the player"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="prog"><i id="miniP"></i></div>
 </div>
 
@@ -412,7 +432,7 @@
 <div class="menu" id="menu" hidden>
   <div class="menu-head"><a class="brand" href="#/"><img src="brand/mark.png" alt="" width="34" height="35"><span><b>Haramain Info</b><small lang="ar">تسجيلات الحرمين</small></span></a><button class="icon-btn" data-act="menu-close" aria-label="Close the menu"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <nav aria-label="Menu"><a href="#/">Listen<span lang="ar">استمع</span></a><a href="#/watch">Watch<span lang="ar">شاهد</span></a><a href="#/library">Library<span lang="ar">المكتبة</span></a><a href="#/archive">Archive<span lang="ar">الأرشيف</span></a><a href="#/imams">Imams<span lang="ar">الأئمة</span></a><a href="#/muadhins">Muadhins<span lang="ar">المؤذنون</span></a><a href="#/services">Services<span lang="ar">الخدمات</span></a><a href="#/about">About<span lang="ar">عن الموقع</span></a></nav>
-  <div class="menu-foot"><button class="btn ghost sm" data-act="mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="mode-lbl">Light mode</span></button><a class="btn ghost sm" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Makkah live</a><a class="btn ghost sm" href="https://www.youtube.com/watch?v=10aUPlTW8wQ" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span>Madinah live</a><div class="seg" role="group" aria-label="Choose the mosque"><i aria-hidden="true"></i><button data-city-btn="mk" aria-pressed="true">Makkah<small lang="ar">مكة</small></button><button data-city-btn="md" aria-pressed="false">Madinah<small lang="ar">المدينة</small></button></div></div>
+  <div class="menu-foot"><button class="btn ghost sm" data-act="mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg><span class="mode-lbl">Light mode</span></button><a class="btn ghost sm" href="#watch-live-mk"><span class="live-dot" aria-hidden="true"></span>Makkah live</a><a class="btn ghost sm" href="#watch-live-md"><span class="live-dot" aria-hidden="true"></span>Madinah live</a><div class="seg" role="group" aria-label="Choose the mosque"><i aria-hidden="true"></i><button data-city-btn="mk" aria-pressed="true">Makkah<small lang="ar">مكة</small></button><button data-city-btn="md" aria-pressed="false">Madinah<small lang="ar">المدينة</small></button></div></div>
 </div>
 
 <div class="dlg" id="dlg" role="alertdialog" aria-modal="true" hidden></div>

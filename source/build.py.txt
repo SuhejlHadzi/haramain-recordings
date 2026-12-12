@@ -17,7 +17,7 @@ src = src.replace('/*AXIDX*/{}', json.dumps(idx))
 _cols = [c for c in ax['cols'] if len(c['f']) >= 3]
 _tr = [c for c in _cols if c['k'] == 'taraweeh']
 axs = {'tr': len(_tr), 'y0': min(c['y'] for c in _tr), 'y1': max(c['y'] for c in _tr), 'im': len([c for c in _cols if c['k'] == 'imam']),
-       'ad': sum(len(c['f']) for c in _cols if c['k'] == 'adhan'), 'trk': sum(len(c['f']) for c in _cols), 'h': round(sum(c['h'] for c in _cols))}
+       'ad': sum(len([f for f in c['f'] if not re.search(r'maghrib', (f[3] if len(f) > 3 else '') or '', re.I)]) for c in _cols if c['k'] == 'adhan'), 'trk': sum(len(c['f']) for c in _cols), 'h': round(sum(c['h'] for c in _cols))}
 src = src.replace('/*AXS*/{}', json.dumps(axs))
 src = src.replace('/*MUADHINS*/[]', open('/home/claude/drive/muadhins.json').read().replace('\n', ''))
 assert '/*SURAHS*/' not in src and '/*IMAMS*/' not in src

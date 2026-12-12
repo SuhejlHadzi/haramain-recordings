@@ -1,0 +1,40 @@
+# Madinah muadhin square portraits. Identity comes from the Drive folder names (one folder per muadhin).
+import json, os, sys
+from PIL import Image, ImageDraw, ImageEnhance
+SRC = '/home/claude/drive/mumd'; OUT = '/home/claude/r11/mu'; os.makedirs(OUT, exist_ok=True)
+faces = json.load(open('/home/claude/r11/faces.json'))
+MANUAL = {'ahmed-ansari.png': [975, 235, 330, 330], 'essam-bukhari.png': [1055, 385, 330, 330], 'sami-dewali.png': [1110, 215, 360, 360]}
+# per-image tweaks: (side factor, face-centre height share, x shift as share of side)
+TWEAK = {'omar-sunbul.png': (2.0, .45, 0), 'abdullah-hunaini.png': (2.6, .53, 0), 'ahmed-afifi.png': (2.05, .47, .05), 'sami-dewali.png': (2.3, .53, 0)}
+FIXED = {'iyad-shukri.png': (1668, 388, 560)}  # stay inside the poster's gold frame
+K, FY = float(sys.argv[1]) if len(sys.argv) > 1 else 2.25, float(sys.argv[2]) if len(sys.argv) > 2 else .46
+ID = {'abdulmajeed-suraihi': 'abdul-majeed-surayhi', 'abdulrahman-khashoggi': 'abdul-rahman-khashuqji', 'abdullah-hunaini': 'abdullah-hattab-al-hunayni',
+      'adel-katib': 'adil-katib', 'ahmed-afifi': 'ahmed-affeefee', 'ahmed-ansari': 'ahmed-ansari', 'anas-sharif': 'anas-shareef', 'ashraf-afifi': 'ashraf-afifi',
+      'essam-bukhari': 'esam-bukhari', 'hassan-khashoggi': 'hassan-kashuqji', 'iyad-shukri': 'iyad-shukri', 'mahdi-barri': 'mahdi-bari',
+      'mohammed-hakeem': 'muhammad-majid-hakeem', 'mohammed-qassas': 'mohammad-qassaas', 'sami-dewali': 'sami-dewali', 'saud-bukhari': 'saud-bukhari',
+      'omar-kamal': 'umar-kamaal', 'omar-sunbul': 'umar-sunbul', 'osama-akhdar': 'usaamah-akhdar'}
+res = []; boxes = {}
+for f in sorted(os.listdir(SRC)):
+    if not f.endswith('.png'): continue
+    im = Image.open(os.path.join(SRC, f)).convert('RGB'); W, H = im.size
+    x, y, w, h = MANUAL.get(f) or faces[f][0]
+    k, fy, dx = TWEAK.get(f, (K, FY, 0))
+    s = min(W, H, int(w * k)); cx = x + w / 2 + dx * s; cy = y + h / 2
+    l = int(max(0, min(W - s, cx - s / 2))); t = int(max(0, min(H - s, cy - fy * s)))
+    if f in FIXED: l, t, s = FIXED[f]
+    boxes[f] = (l, t, s)
+    c = im.crop((l, t, l + s, t + s)).resize((480, 480), Image.LANCZOS)
+    c = ImageEnhance.Contrast(c).enhance(1.03)
+    iid = 'md-' + ID[f[:-4]]
+    c.save(f'{OUT}/{iid}.jpg', quality=86, progressive=True)
+    c.resize((240, 240), Image.LANCZOS).save(f'{OUT}/{iid}.s.jpg', quality=84, progressive=True)
+    res.append((iid, c))
+json.dump(boxes, open('/home/claude/r11/boxes.json', 'w'))
+cell = 180; cols = 7; n = len(res)
+sheet = Image.new('RGB', (cols * (cell + 12) + 12, ((n + cols - 1) // cols) * (cell + 30) + 12), (243, 240, 232))
+m = Image.new('L', (cell, cell), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cell - 1, cell - 1), radius=int(cell * .2), fill=255)
+d = ImageDraw.Draw(sheet)
+for i, (iid, c) in enumerate(res):
+    X = 12 + (i % cols) * (cell + 12); Y = 12 + (i // cols) * (cell + 30)
+    sheet.paste(c.resize((cell, cell), Image.LANCZOS), (X, Y), m); d.text((X + 4, Y + cell + 5), iid[3:], fill=(30, 30, 30))
+sheet.save('/home/claude/r11/md_sheet.jpg', quality=88); print('ok', n)

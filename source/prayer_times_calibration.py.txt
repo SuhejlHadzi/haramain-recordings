@@ -1,0 +1,37 @@
+import json, itertools, math
+from pt import times
+ref = json.load(open('ref.json'))
+PR = ['fajr', 'dhuhr', 'asr', 'sunset']
+def score(city, lat, lng, iters, off, rnd):
+    bad = 0; worst = 0
+    for d, v in ref.items():
+        t = times(2026, 11, int(d), lat, lng, iters=iters)
+        vals = [t['fajr'] + off[0], t['dhuhr'] + off[1], t['asr'] + off[2], t['sunset'] + off[3]]
+        vals.append(t['sunset'] + off[3] + 90)  # isha = maghrib + 90 (from the rounded maghrib? test both below)
+        got = [rnd(x) for x in vals]
+        got[4] = got[3] + 90
+        exp = v[city]
+        for g, e in zip(got, exp):
+            if g != e: bad += 1
+            worst = max(worst, abs(g - e))
+    return bad, worst
+R = {'round': lambda x: int(math.floor(x + 0.5)), 'ceil': lambda x: int(math.ceil(x)), 'floor': lambda x: int(math.floor(x))}
+for city, (lat0, lng0) in {'mk': (21.4225, 39.8262), 'md': (24.4672, 39.6111)}.items():
+    best = None
+    for iters in (1, 2):
+        for rn, rf in R.items():
+            # per-prayer offset search, independent per prayer
+            res = []
+            for k in range(4):
+                bk = None
+                for o in [x / 2 for x in range(-4, 9)]:
+                    bad = 0
+                    for d, v in ref.items():
+                        t = times(2026, 11, int(d), lat0, lng0, iters=iters)
+                        val = [t['fajr'], t['dhuhr'], t['asr'], t['sunset']][k] + o
+                        if rf(val) != v[city][[0, 1, 2, 3][k]]: bad += 1
+                    if bk is None or bad < bk[0]: bk = (bad, o)
+                res.append(bk)
+            tot = sum(b for b, o in res)
+            if best is None or tot < best[0]: best = (tot, iters, rn, res)
+    print(city, best)
